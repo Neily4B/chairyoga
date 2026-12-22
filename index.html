@@ -119,6 +119,9 @@
   .rec-btns .chip { padding: 0 14px; }
   .chip.recording { background: #c62828; border-color: #c62828; color: #fff; }
   .en { font-size: .85rem; }
+  .card.trainer svg { width: 96px; height: 116px; }
+  .card.chosen { border-color: var(--blue); background: #e6f1fb; }
+  .card .ok { color: var(--ok); font-weight: 800; font-size: .9rem; }
   .random-box { margin-top: 26px; padding-top: 8px; border-top: 2px dashed var(--line); text-align: center; }
   .random-box .chip { padding: 0 16px; margin-top: 2px; }
   .cheer { font-size: 1.9rem; font-weight: 800; color: var(--blue); margin: .1em 0 .3em; }
@@ -154,13 +157,39 @@ function applySize() { document.documentElement.style.setProperty('--fs', store.
 applySize();
 
 /* ---------- Figure drawing ---------- */
-// Trainer in Estonian flag colours: blue top, black leggings, white trim, headband and trainers.
-const C = {
-  skin: '#e8b48f', skinShade: '#d59a74', hair: '#a87442', hairDark: '#7a5230', brow: '#6b4a2b',
-  top: '#0072ce', topDark: '#005aa6', trim: '#ffffff', tights: '#1d2026', shoe: '#ffffff', sole: '#9aa3ad',
-  lips: '#b8575c', eye: '#3b2a20', cheek: '#e88f86',
-  chairBack: '#dbb58e', seat: '#b98a5e', chairLeg: '#9c7148', floor: '#e3d9c6'
+/* Characters — all in Estonian flag colours (blue, black, white). Choose one on the "Vali treener" page. */
+const CHAIR_COLORS = { chairBack: '#dbb58e', seat: '#b98a5e', chairLeg: '#9c7148', floor: '#e3d9c6' };
+const FACE = { lips: '#b0606a', eye: '#3b2a20', cheek: '#e88f86', face: true, sideTrim: false, hemTrim: false, glasses: false, beard: false, legStripe: false, buttons: false };
+const CHARACTERS = {
+  maret: Object.assign({}, FACE, {
+    name: 'Maret', desc: 'Hõbedaste juustega juhendaja', en: 'Silver-haired instructor, about 65, with glasses',
+    skin: '#efc3a2', skinShade: '#d9a17f', hair: '#dcdee3', hairDark: '#b7bac2', brow: '#9b9ca4', hairStyle: 'bob', glasses: true,
+    top: '#0072ce', topLight: '#1a87e0', topDark: '#005aa6', trim: '#ffffff', sleeve: 'long', collar: 'round', hemTrim: true,
+    tights: '#1d2026', shoe: '#ffffff', sole: '#9aa3ad', stripe: '#0072ce', build: 'f'
+  }),
+  aino: Object.assign({}, FACE, {
+    name: 'Aino', desc: 'Soe ja rõõmus vanaema kampsunis', en: 'Warm, cheerful grandmother in a cardigan',
+    skin: '#f1c9aa', skinShade: '#dca684', hair: '#c9cbd1', hairDark: '#a9acb4', brow: '#a3a3a9', hairStyle: 'bun', cheek: '#ec8a82',
+    top: '#1c5fae', topLight: '#2f74c4', topDark: '#174f91', trim: '#ffffff', sleeve: 'long', collar: 'blouse', buttons: true,
+    tights: '#2a2d33', shoe: '#2b2c30', sole: '#5a5d63', stripe: null, build: 'soft'
+  }),
+  toomas: Object.assign({}, FACE, {
+    name: 'Toomas', desc: 'Habemega treener', en: 'Older male coach with a grey beard',
+    skin: '#e3ad88', skinShade: '#cc9370', hair: '#b4b5b8', hairDark: '#8f9094', brow: '#7d7e82', hairStyle: 'short', beard: true, lips: '#8a4f4f',
+    top: '#0072ce', topLight: '#1a87e0', topDark: '#005aa6', trim: '#ffffff', sleeve: 'short', collar: 'polo', legStripe: true,
+    tights: '#1d2026', shoe: '#ffffff', sole: '#9aa3ad', stripe: '#0072ce', build: 'm'
+  }),
+  lihtne: Object.assign({}, FACE, {
+    name: 'Lihtne joonis', desc: 'Ilma näota – kõige selgem', en: 'Simple pictogram, no face – clearest to follow',
+    face: false, skin: '#14365d', skinShade: '#14365d', hair: '#14365d', hairDark: '#14365d', hairStyle: 'none',
+    top: '#0072ce', topLight: '#0072ce', topDark: '#0072ce', trim: '#0072ce', sleeve: 'short', collar: 'none',
+    tights: '#1d2026', shoe: '#ffffff', sole: '#c4cad1', stripe: null, build: 'n'
+  })
 };
+let C, charId;
+function setCharacter(id) { charId = CHARACTERS[id] ? id : 'maret'; C = Object.assign({}, CHAIR_COLORS, CHARACTERS[charId]); }
+setCharacter(store.get('tj_char', 'maret'));
+function withCharacter(id, fn) { const keep = charId; setCharacter(id); try { return fn(); } finally { setCharacter(keep); } }
 
 const BASE = {
   head: [100, 52], neck: [100, 74],
@@ -248,7 +277,7 @@ function shoe(a, t) {
   const toe = [t[0] + d[0] * 0.15, t[1] + d[1] * 0.15];
   return seg([a[0], a[1] + 2.5], [toe[0], toe[1] + 2.5], 8, 7.5, C.sole) +
     seg(a, toe, 8.5, 8, C.shoe) +
-    seg(lerp2(a, toe, .2), lerp2(a, toe, .75), 1.8, 1.8, C.top);
+    (C.stripe ? seg(lerp2(a, toe, .2), lerp2(a, toe, .75), 1.8, 1.8, C.stripe) : '');
 }
 function hand(h, e, r) {
   let out = `<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(Math.min(r, 8.5) * 0.72)}" fill="${C.skin}"/>`;
@@ -262,19 +291,64 @@ function hand(h, e, r) {
   return out;
 }
 function arm(s, e, h) {
-  return seg(s, e, 8.6, 7, C.skin) + seg(e, h, 6.8, 5.2, C.skin) + seg(s, lerp2(s, e, .33), 10, 8.8, C.top);
+  const w = C.build === 'm' ? 1.1 : C.build === 'soft' ? 1.08 : 1;
+  let out = seg(s, e, 8.6 * w, 7 * w, C.skin) + seg(e, h, 6.8 * w, 5.2 * w, C.skin);
+  if (C.sleeve === 'long') out += seg(s, e, 10 * w, 8.6 * w, C.top) + seg(e, lerp2(e, h, .8), 8.6 * w, 7.2 * w, C.top);
+  else out += seg(s, lerp2(s, e, .36), 10.4 * w, 9 * w, C.top);
+  return out;
+}
+function legStripe(a, b, side) {
+  if (!C.legStripe) return '';
+  const o = side < 0 ? -1 : 1;
+  return `<path d="M${pt([a[0] + o * 4.6, a[1]])} L${pt([b[0] + o * 3.1, b[1]])}" stroke="${C.trim}" stroke-width="1.5" stroke-linecap="round"/>`;
+}
+
+function hairBack(hx, hy) {
+  if (C.hairStyle === 'bob') return `<ellipse cx="${f1(hx)}" cy="${f1(hy + 1.5)}" rx="14.2" ry="15.5" fill="${C.hairDark}"/>`;
+  if (C.hairStyle === 'bun') return `<circle cx="${f1(hx)}" cy="${f1(hy - 15.5)}" r="7" fill="${C.hair}"/><path d="M${f1(hx - 5)} ${f1(hy - 16)} q5 -4 10 0" stroke="${C.hairDark}" stroke-width="1" fill="none"/>`;
+  return '';
+}
+function hairFront(hx, hy) {
+  const X = d => f1(hx + d), Y = d => f1(hy + d);
+  if (C.hairStyle === 'bob') return `<path d="M${X(-13.6)} ${Y(8)} C${X(-15.5)} ${Y(-15)} ${X(15.5)} ${Y(-15)} ${X(13.6)} ${Y(8)} L${X(11.2)} ${Y(8)} C${X(11.5)} ${Y(-2)} ${X(6)} ${Y(-8)} ${X(-3)} ${Y(-6.5)} C${X(-8)} ${Y(-5.5)} ${X(-11.2)} ${Y(-1)} ${X(-11.2)} ${Y(8)} Z" fill="${C.hair}"/>`;
+  if (C.hairStyle === 'bun') return `<path d="M${X(-12)} ${Y(1)} C${X(-13.5)} ${Y(-16)} ${X(13.5)} ${Y(-16)} ${X(12)} ${Y(1)} C${X(10)} ${Y(-6)} ${X(5)} ${Y(-8)} ${X(0)} ${Y(-8)} C${X(-5)} ${Y(-8)} ${X(-10)} ${Y(-6)} ${X(-12)} ${Y(1)} Z" fill="${C.hair}"/><path d="M${X(0)} ${Y(-13.5)} L${X(0)} ${Y(-8)}" stroke="${C.hairDark}" stroke-width=".9"/>`;
+  if (C.hairStyle === 'short') return `<path d="M${X(-11.8)} ${Y(-1)} C${X(-12.8)} ${Y(-15.5)} ${X(12.8)} ${Y(-15.5)} ${X(11.8)} ${Y(-1)} C${X(10.5)} ${Y(-7)} ${X(5)} ${Y(-9.5)} ${X(0)} ${Y(-9.5)} C${X(-5)} ${Y(-9.5)} ${X(-10.5)} ${Y(-7)} ${X(-11.8)} ${Y(-1)} Z" fill="${C.hair}"/>`;
+  return '';
+}
+function faceSVG(hx, hy, eyesOpen) {
+  if (!C.face) return '';
+  const X = d => f1(hx + d), Y = d => f1(hy + d);
+  const browW = C.build === 'm' ? 1.7 : 1.2;
+  const eyes = eyesOpen
+    ? `<ellipse cx="${X(-4.4)}" cy="${Y(1.5)}" rx="1.6" ry="1.9" fill="${C.eye}"/><ellipse cx="${X(4.4)}" cy="${Y(1.5)}" rx="1.6" ry="1.9" fill="${C.eye}"/>
+       <circle cx="${X(-3.9)}" cy="${Y(.9)}" r=".55" fill="#fff"/><circle cx="${X(4.9)}" cy="${Y(.9)}" r=".55" fill="#fff"/>`
+    : `<path d="M${X(-6.2)} ${Y(1.5)} q1.8 1.6 3.6 0 M${X(2.6)} ${Y(1.5)} q1.8 1.6 3.6 0" stroke="${C.eye}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  const smileLines = C.build !== 'm' && C.hairStyle !== 'none'
+    ? `<path d="M${X(-7.5)} ${Y(5.5)} q-1 2 0 3.6 M${X(7.5)} ${Y(5.5)} q1 2 0 3.6" stroke="${C.skinShade}" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".8"/>` : '';
+  let out = `
+    <path d="M${X(-7)} ${Y(-2)} q2.6 -1.6 5 -.2 M${X(2)} ${Y(-2.2)} q2.4 -1.4 5 .2" stroke="${C.brow}" stroke-width="${browW}" fill="none" stroke-linecap="round"/>
+    ${eyes}
+    <path d="M${X(.3)} ${Y(3)} q-1.3 3.4 .6 4" stroke="${C.skinShade}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <circle cx="${X(-6.5)}" cy="${Y(6.5)}" r="2.3" fill="${C.cheek}" opacity=".35"/><circle cx="${X(6.5)}" cy="${Y(6.5)}" r="2.3" fill="${C.cheek}" opacity=".35"/>
+    ${smileLines}`;
+  if (C.beard) out += `<path d="M${X(-11.3)} ${Y(1)} C${X(-11.3)} ${Y(12)} ${X(-6)} ${Y(17.5)} ${X(0)} ${Y(17.5)} C${X(6)} ${Y(17.5)} ${X(11.3)} ${Y(12)} ${X(11.3)} ${Y(1)} C${X(9.5)} ${Y(6)} ${X(6)} ${Y(7.2)} ${X(0)} ${Y(7.2)} C${X(-6)} ${Y(7.2)} ${X(-9.5)} ${Y(6)} ${X(-11.3)} ${Y(1)} Z" fill="${C.hair}"/>
+    <path d="M${X(-5)} ${Y(8)} Q${X(0)} ${Y(6.3)} ${X(5)} ${Y(8)}" stroke="${C.hairDark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  out += `<path d="M${X(-3.4)} ${Y(C.beard ? 10 : 9)} Q${X(0)} ${Y(C.beard ? 12 : 11.6)} ${X(3.4)} ${Y(C.beard ? 10 : 9)}" stroke="${C.lips}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  if (C.glasses) out += `<g fill="rgba(255,255,255,.18)" stroke="#33404d" stroke-width="1.05"><circle cx="${X(-4.6)}" cy="${Y(1.4)}" r="3.5"/><circle cx="${X(4.6)}" cy="${Y(1.4)}" r="3.5"/></g>
+    <path d="M${X(-1.1)} ${Y(1)} q1.1 -.9 2.2 0 M${X(-8.1)} ${Y(1)} L${X(-11.2)} ${Y(0)} M${X(8.1)} ${Y(1)} L${X(11.2)} ${Y(0)}" stroke="#33404d" stroke-width="1" fill="none"/>`;
+  return out;
 }
 
 function poseSVG(p) {
   const [hx, hy] = p.head;
   const ang = f1(Math.atan2(p.head[0] - p.neck[0], p.neck[1] - p.head[1]) * 180 / Math.PI);
-  // Hips drawn a little wider than the joint points for a natural female shape.
+  const hipExtra = { f: 5, soft: 7, m: 1.5, n: 3 }[C.build], waistPull = { f: .2, soft: .02, m: .05, n: .1 }[C.build];
   const hv = [p.hipR[0] - p.hipL[0], p.hipR[1] - p.hipL[1]], hl = Math.hypot(hv[0], hv[1]) || 1, hu = [hv[0] / hl, hv[1] / hl];
-  const hipL = [p.hipL[0] - hu[0] * 5, p.hipL[1] - hu[1] * 5], hipR = [p.hipR[0] + hu[0] * 5, p.hipR[1] + hu[1] * 5];
+  const hipL = [p.hipL[0] - hu[0] * hipExtra, p.hipL[1] - hu[1] * hipExtra], hipR = [p.hipR[0] + hu[0] * hipExtra, p.hipR[1] + hu[1] * hipExtra];
   const mid = (t) => lerp2(lerp2(p.sL, hipL, t), lerp2(p.sR, hipR, t), .5);
   const side = (s, h, t, pull) => { const a = lerp2(s, h, t), m = mid(t); return lerp2(a, m, pull); };
   const chestL = side(p.sL, hipL, .25, .02), chestR = side(p.sR, hipR, .25, .02);
-  const waistL = side(p.sL, hipL, .6, .2), waistR = side(p.sR, hipR, .6, .2);
+  const waistL = side(p.sL, hipL, .6, waistPull), waistR = side(p.sR, hipR, .6, waistPull);
   const shTopL = [lerp2(p.sL, p.sR, .27)[0], lerp2(p.sL, p.sR, .27)[1] - 2.5], shTopR = [lerp2(p.sL, p.sR, .73)[0], lerp2(p.sL, p.sR, .73)[1] - 2.5];
   const shL = [p.sL[0], p.sL[1] + 2.5], shR = [p.sR[0], p.sR[1] + 2.5];
   const hemL = side(p.sL, hipL, .9, .06), hemR = side(p.sR, hipR, .9, .06);
@@ -282,41 +356,43 @@ function poseSVG(p) {
 
   const legs = p.stand > 0.5
     ? `<path d="M${pt(hipL)} L${pt(hipR)} L${pt([hipR[0] - 1, hipR[1] + 12])} L${pt([hipL[0] + 1, hipL[1] + 12])} Z" fill="${C.tights}" stroke="${C.tights}" stroke-width="4" stroke-linejoin="round"/>` +
-      seg([p.hipL[0], p.hipL[1] + 6], p.kL, 13, 10, C.tights) + seg([p.hipR[0], p.hipR[1] + 6], p.kR, 13, 10, C.tights)
+      seg([p.hipL[0], p.hipL[1] + 6], p.kL, 13, 10, C.tights) + seg([p.hipR[0], p.hipR[1] + 6], p.kR, 13, 10, C.tights) +
+      legStripe([p.hipL[0] - 2, p.hipL[1] + 6], p.kL, -1) + legStripe([p.hipR[0] + 2, p.hipR[1] + 6], p.kR, 1)
     : `<path d="M${pt(hipL)} L${pt(hipR)} L${pt(p.kR)} L${pt(p.kL)} Z" fill="${C.tights}" stroke="${C.tights}" stroke-width="11" stroke-linejoin="round"/>`;
 
-  const eyes = p.eyes > 0.5
-    ? `<ellipse cx="${f1(hx - 4.4)}" cy="${f1(hy + 1.5)}" rx="1.6" ry="1.9" fill="${C.eye}"/><ellipse cx="${f1(hx + 4.4)}" cy="${f1(hy + 1.5)}" rx="1.6" ry="1.9" fill="${C.eye}"/>
-       <circle cx="${f1(hx - 3.9)}" cy="${f1(hy + 0.9)}" r=".55" fill="#fff"/><circle cx="${f1(hx + 4.9)}" cy="${f1(hy + 0.9)}" r=".55" fill="#fff"/>`
-    : `<path d="M${f1(hx - 6.2)} ${f1(hy + 1.5)} q1.8 1.6 3.6 0 M${f1(hx + 2.6)} ${f1(hy + 1.5)} q1.8 1.6 3.6 0" stroke="${C.eye}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  let collar = '';
+  if (C.collar === 'round') collar = `<path d="M${pt(neckL)} Q${pt(neckDip)} ${pt(neckR)} Z" fill="${C.skin}"/><path d="M${pt(neckL)} Q${pt(neckDip)} ${pt(neckR)}" stroke="${C.trim}" stroke-width="1.6" fill="none"/>`;
+  if (C.collar === 'polo' || C.collar === 'blouse') {
+    const dip = [neckDip[0], neckDip[1] + 2];
+    collar = `<path d="M${pt(neckL)} L${pt(dip)} L${pt(neckR)} Z" fill="${C.skin}"/>` +
+      `<path d="M${pt(neckL)} L${pt([dip[0] - .5, dip[1] + 1])} L${pt([neckL[0] - 3.5, neckL[1] + 6])} Z" fill="${C.trim}" stroke="${C.trim}" stroke-width="1" stroke-linejoin="round"/>` +
+      `<path d="M${pt(neckR)} L${pt([dip[0] + .5, dip[1] + 1])} L${pt([neckR[0] + 3.5, neckR[1] + 6])} Z" fill="${C.trim}" stroke="${C.trim}" stroke-width="1" stroke-linejoin="round"/>`;
+    if (C.collar === 'polo') collar += [.16, .24].map(t => { const m = mid(t); return `<circle cx="${f1(m[0])}" cy="${f1(m[1])}" r="1" fill="${C.trim}"/>`; }).join('');
+  }
+  if (C.buttons) { // open cardigan over a white blouse
+    const top = [neckDip[0], neckDip[1] + 2], low = mid(.62);
+    collar = `<path d="M${pt([top[0] - 3, top[1]])} L${pt([top[0] + 3, top[1]])} L${pt([low[0] + 1.5, low[1]])} L${pt([low[0] - 1.5, low[1]])} Z" fill="${C.trim}"/>` + collar +
+      [.7, .8, .9].map(t => { const m = mid(t); return `<circle cx="${f1(m[0])}" cy="${f1(m[1])}" r="1.3" fill="${C.trim}"/>`; }).join('');
+  }
+  const trimLines = (C.sideTrim
+    ? `<path d="M${pt(lerp2(chestL, waistL, .1))} L${pt(waistL)} L${pt(hemL)}" stroke="${C.trim}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${pt(lerp2(chestR, waistR, .1))} L${pt(waistR)} L${pt(hemR)}" stroke="${C.trim}" stroke-width="1.6" fill="none" stroke-linecap="round"/>` : '') +
+    (C.hemTrim ? `<path d="M${pt(hemL)} L${pt(hemR)}" stroke="${C.trim}" stroke-width="2" stroke-linecap="round"/>` : '');
 
   return `
   <g>
-    ${seg([hx + 4, hy - 10], [hx + 11, hy + 2], 10, 8.5, C.hair)}${seg([hx + 11, hy + 2], [hx + 11.5, hy + 14], 8.5, 6.5, C.hair)}${seg([hx + 11.5, hy + 14], [hx + 9, hy + 24], 6.5, 2.5, C.hairDark)}
     ${legs}
-    ${seg(p.kL, p.aL, 10.5, 7, C.tights)}${seg(p.kR, p.aR, 10.5, 7, C.tights)}
+    ${seg(p.kL, p.aL, 10.5, 7, C.tights)}${seg(p.kR, p.aR, 10.5, 7, C.tights)}${legStripe(p.kL, p.aL, -1)}${legStripe(p.kR, p.aR, 1)}
     ${shoe(p.aL, p.tL)}${shoe(p.aR, p.tR)}
-    ${seg(p.neck, lerp2(p.neck, p.head, .75), 7.6, 7, C.skin)}
+    ${seg(p.neck, lerp2(p.neck, p.head, .75), C.build === 'm' ? 9 : 7.6, C.build === 'm' ? 8.4 : 7, C.skin)}
     <path d="M${pt(shTopL)} L${pt(shL)} L${pt(chestL)} L${pt(waistL)} L${pt(hipL)} L${pt(hipR)} L${pt(waistR)} L${pt(chestR)} L${pt(shR)} L${pt(shTopR)} Z"
-      fill="url(#tjTop)" stroke="${C.top}" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M${pt(neckL)} Q${pt(neckDip)} ${pt(neckR)} Z" fill="${C.skin}"/>
-    <path d="M${pt(neckL)} Q${pt(neckDip)} ${pt(neckR)}" stroke="${C.trim}" stroke-width="1.6" fill="none"/>
-    <path d="M${pt(lerp2(chestL, waistL, .1))} L${pt(waistL)} L${pt(hemL)}" stroke="${C.trim}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M${pt(lerp2(chestR, waistR, .1))} L${pt(waistR)} L${pt(hemR)}" stroke="${C.trim}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M${pt(hemL)} L${pt(hemR)}" stroke="${C.trim}" stroke-width="2" stroke-linecap="round"/>
+      fill="url(#tjTop-${charId})" stroke="${C.top}" stroke-width="7" stroke-linejoin="round"/>
+    ${collar}${trimLines}
     <g transform="rotate(${ang} ${f1(hx)} ${f1(hy)})">
-      <ellipse cx="${f1(hx - 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/>
-      <ellipse cx="${f1(hx + 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/>
-      <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="11.5" ry="14" fill="${C.skin}"/>
-      <path d="M${f1(hx - 12)} ${f1(hy + 1)} C${f1(hx - 13.5)} ${f1(hy - 16)} ${f1(hx + 13.5)} ${f1(hy - 16)} ${f1(hx + 12)} ${f1(hy + 1)}
-               C${f1(hx + 10)} ${f1(hy - 5)} ${f1(hx + 3)} ${f1(hy - 7.5)} ${f1(hx - 3)} ${f1(hy - 6.5)} C${f1(hx - 8)} ${f1(hy - 5.5)} ${f1(hx - 11)} ${f1(hy - 2)} ${f1(hx - 12)} ${f1(hy + 1)} Z" fill="${C.hair}"/>
-      <path d="M${f1(hx - 11.6)} ${f1(hy - 4.5)} Q${f1(hx)} ${f1(hy - 14.5)} ${f1(hx + 11.6)} ${f1(hy - 4.5)}" stroke="${C.trim}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <path d="M${f1(hx - 7)} ${f1(hy - 2)} q2.6 -1.6 5 -.2 M${f1(hx + 2)} ${f1(hy - 2.2)} q2.4 -1.4 5 .2" stroke="${C.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-      ${eyes}
-      <path d="M${f1(hx + .3)} ${f1(hy + 3)} q-1.3 3.4 .6 4" stroke="${C.skinShade}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <circle cx="${f1(hx - 6.5)}" cy="${f1(hy + 6.5)}" r="2.2" fill="${C.cheek}" opacity=".35"/>
-      <circle cx="${f1(hx + 6.5)}" cy="${f1(hy + 6.5)}" r="2.2" fill="${C.cheek}" opacity=".35"/>
-      <path d="M${f1(hx - 3.4)} ${f1(hy + 9)} Q${f1(hx)} ${f1(hy + 11.6)} ${f1(hx + 3.4)} ${f1(hy + 9)}" stroke="${C.lips}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      ${hairBack(hx, hy)}
+      ${C.face ? `<ellipse cx="${f1(hx - 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/><ellipse cx="${f1(hx + 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/>` : ''}
+      <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${C.face ? 11.5 : 12}" ry="${C.face ? 14 : 13}" fill="${C.skin}"/>
+      ${faceSVG(hx, hy, p.eyes > 0.5)}
+      ${hairFront(hx, hy)}
     </g>
     ${arm(p.sL, p.eL, p.hL)}${arm(p.sR, p.eR, p.hR)}
     ${hand(p.hL, p.eL, p.hr)}${hand(p.hR, p.eR, p.hr)}
@@ -325,7 +401,7 @@ function poseSVG(p) {
 
 function figureSVG(pose, cls, label, base) {
   base = base || BASE;
-  return `<svg class="${cls || 'figure'}" viewBox="0 0 200 240" role="img" aria-label="${label || 'Joonis'}"><defs><linearGradient id="tjTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1886e0"/><stop offset="1" stop-color="${C.topDark}"/></linearGradient></defs>${base.stand ? CHAIR_SIDE : CHAIR}<g class="fig">${poseSVG(P(pose, base))}</g></svg>`;
+  return `<svg class="${cls || 'figure'}" viewBox="0 0 200 240" role="img" aria-label="${label || 'Joonis'}"><defs><linearGradient id="tjTop-${charId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.topLight}"/><stop offset="1" stop-color="${C.topDark}"/></linearGradient></defs>${base.stand ? CHAIR_SIDE : CHAIR}<g class="fig">${poseSVG(P(pose, base))}</g></svg>`;
 }
 const exFigure = (e, cls) => figureSVG(e.frames[0].p, cls, e.title, baseOf(e));
 
@@ -830,7 +906,7 @@ function homeView() {
       <span class="muted">Teksti suurus:</span>
       ${SIZES.map((s, i) => `<button class="chip" data-size="${s}" aria-pressed="${s === size}" style="font-size:${18 + i * 5}px">A</button>`).join('')}
     </div>
-    <p class="center" style="margin-top:22px"><button class="chip" data-go="#/pere" style="padding:0 18px">🎙 Pere hääl</button></p>`;
+    <p class="center" style="margin-top:22px"><button class="chip" data-go="#/treener" style="padding:0 18px">👤 Vali treener</button> <button class="chip" data-go="#/pere" style="padding:0 18px">🎙 Pere hääl</button></p>`;
 }
 
 function familyGroups() {
@@ -920,6 +996,23 @@ async function exportRecordings() {
   const a = document.createElement('a'); a.href = url; a.download = 'toolijooga-pere-haal.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function trainerView() {
+  const sel = charId;
+  $app.className = 'wrap';
+  $app.innerHTML = `
+    <div class="topbar"><button class="back" data-go="#/">◀ Tagasi</button></div>
+    <h1>Vali treener</h1>
+    <p class="muted">Kes näitab sulle harjutusi? Vajuta pildile.</p>
+    <div class="list">
+      ${Object.keys(CHARACTERS).map(id => withCharacter(id, () => `
+        <button class="card trainer${id === sel ? ' chosen' : ''}" data-act="char" data-id="${id}" aria-pressed="${id === sel}">
+          ${figureSVG({ eL: [70, 58], eR: [130, 58], hL: [82, 26], hR: [118, 26] }, '', CHARACTERS[id].name)}
+          <span><span class="t">${CHARACTERS[id].name}</span>${id === sel ? ' <span class="ok">✓ valitud</span>' : ''}<br><span class="s">${CHARACTERS[id].desc}</span></span>
+        </button>`)).join('')}
+    </div>
+    <button class="btn" data-go="#/">Valmis</button>`;
 }
 
 function planView() {
@@ -1164,6 +1257,7 @@ function route() {
     case 'kava': return planView();
     case 'ohutus': return safetyView();
     case 'pere': return familyView();
+    case 'treener': return trainerView();
     case 'raamat': return parts[1] ? pageView(parts[1]) : bookView();
     case 'harjuta': return startSession(parts[1]);
     case 'valmis': return go('#/');
@@ -1179,6 +1273,7 @@ $app.addEventListener('click', ev => {
   if (el.dataset.size) { store.set('tj_size', +el.dataset.size); applySize(); return homeView(); }
   const a = el.dataset.act;
   if (a === 'quit') return go('#/');
+  if (a === 'char') { store.set('tj_char', el.dataset.id); setCharacter(el.dataset.id); return trainerView(); }
   if (a === 'randstand') { store.set('tj_rand_stand', !store.get('tj_rand_stand', false)); return planView(); }
   if (a === 'rec') return startRecording(el, el.dataset.text);
   if (a === 'recplay') { voiceStop(); return speak([el.dataset.text]); }

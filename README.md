@@ -9,6 +9,8 @@ The name used on the start and finish screens is set by `NAME` near the top of `
   the app tells her when to stand up and sit back down, with extra time for each.
 - **🎲 Juhuslikud harjutused** (random exercises): a different ~10-minute mix every time. It always starts with breathing and a
   warm-up and ends with relaxation; the middle is random, avoiding last session's picks. Standing moves are optional and grouped. Shows each exercise, animates it with spoken-style cues ("Hinga sisse…"), counts down, chimes between exercises and keeps the screen awake.
+- **👤 Vali treener** (choose trainer): Maret (default, silver-haired instructor), Aino (grandmother), Toomas (male coach)
+  or a simple faceless pictogram — all in Estonian blue, black and white.
 - Large buttons, adjustable text size, no login, no adverts, no data leaves the device.
 - **Narrated in Estonian**: a calm voice ("Külli", University of Tartu neural TTS, slightly slowed) speaks the cues during sessions,
   and every book page and the safety page has a **🔊 Kuula juhendit** (listen) button. Clips are stored in `audio/` and work offline.

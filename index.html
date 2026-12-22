@@ -112,7 +112,18 @@
   .prep { text-align: center; }
   .prep .label { font-size: 1.3rem; color: var(--muted); font-weight: 700; margin-top: 8px; }
   .done { text-align: center; padding-top: 20px; }
-  .done .flower { font-size: 4rem; }
+  .garden-box { padding: 10px 12px 12px; }
+  .garden { width: 100%; height: auto; display: block; margin: 0 auto 6px; max-width: 520px; }
+  .garden .grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.8s ease-out both .4s; }
+  @keyframes grow { from { transform: scale(0); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); } }
+  .milestone { margin-top: 8px; font-weight: 800; color: var(--blue-d); }
+  .small { font-size: .9rem; margin-top: 6px; }
+  .msg { text-align: center; font-size: 1.1rem; }
+  .season { font-size: 1.35rem; font-weight: 800; color: #b3122c; margin: .2em 0 0; }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .snow i { position: absolute; top: -30px; color: #b9d6f2; font-style: normal; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(160deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .garden .grow { animation: none; } }
   .rec-row { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; margin: 10px 0; }
   .rec-text { font-weight: 600; margin-bottom: 8px; }
   .rec-text .ok { color: var(--ok); font-weight: 800; }
@@ -340,6 +351,12 @@ function faceSVG(hx, hy, eyesOpen) {
   return out;
 }
 
+function santaHat(hx, hy) {
+  const X = d => f1(hx + d), Y = d => f1(hy + d);
+  return `<path d="M${X(-12.5)} ${Y(-9)} C${X(-10)} ${Y(-25)} ${X(4)} ${Y(-29)} ${X(12)} ${Y(-23)} C${X(16)} ${Y(-20)} ${X(19)} ${Y(-16)} ${X(19)} ${Y(-12)} L${X(15.5)} ${Y(-13.5)} C${X(13)} ${Y(-18)} ${X(10)} ${Y(-18)} ${X(12)} ${Y(-9)} Z" fill="#c8102e"/>
+    <rect x="${X(-14)}" y="${Y(-12)}" width="28" height="6" rx="3" fill="#ffffff"/><circle cx="${X(18.8)}" cy="${Y(-11.5)}" r="3.3" fill="#ffffff"/>`;
+}
+
 function poseSVG(p) {
   const [hx, hy] = p.head;
   const ang = f1(Math.atan2(p.head[0] - p.neck[0], p.neck[1] - p.head[1]) * 180 / Math.PI);
@@ -394,6 +411,7 @@ function poseSVG(p) {
       <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${C.face ? 11.5 : 12}" ry="${C.face ? 14 : 13}" fill="${C.skin}"/>
       ${faceSVG(hx, hy, p.eyes > 0.5)}
       ${hairFront(hx, hy)}
+      ${SEASON === 'xmas' ? santaHat(hx, hy) : ''}
     </g>
     ${arm(p.sL, p.eL, p.hL)}${arm(p.sR, p.eR, p.hR)}
     ${hand(p.hL, p.eL, p.hr)}${hand(p.hR, p.eR, p.hr)}
@@ -734,6 +752,53 @@ function greeting() {
 }
 function korda(n) { return n === 1 ? '1 kord' : n + ' korda'; }
 
+/* ---------- Cornflower garden: every finished session plants one rukkilill ---------- */
+function rnd(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function cornflower(x, y, sc, seed) {
+  const r = rnd(seed), tilt = f1((r() - .5) * 18);
+  let petals = '';
+  for (let i = 0; i < 9; i++) {
+    const a = f1(i * 40 + r() * 8);
+    petals += `<path d="M0 0 L-2.3 -7 L-1.2 -6.3 L-.6 -8.4 L0 -6.7 L.6 -8.4 L1.2 -6.3 L2.3 -7 Z" transform="rotate(${a})" fill="${i % 2 ? '#2f6fdb' : '#4389ef'}"/>`;
+  }
+  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(sc * 100) / 100}) rotate(${tilt})">
+    <path d="M0 0 Q1.6 10 0 21" stroke="#4f8a3a" stroke-width="1.4" fill="none"/>
+    <path d="M.7 11 q4 -2 6 -6.5" stroke="#62a047" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <path d="M.3 15.5 q-4 -2 -5.6 -5.8" stroke="#62a047" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    ${petals}<circle r="2.5" fill="#2b3f9f"/><circle r="1.2" fill="#5a3a8f"/></g>`;
+}
+function gardenSVG(n, grow) {
+  const show = Math.min(n, 150), sc = n > 70 ? .62 : n > 30 ? .78 : 1;
+  const fl = [];
+  for (let i = 0; i < show; i++) { const r = rnd(i * 7919 + 13); fl.push({ i, x: 14 + r() * 292, base: 62 + r() * 30, s: sc * (.9 + r() * .3) }); }
+  fl.sort((a, b) => a.base - b.base);
+  return `<svg class="garden" viewBox="0 0 320 100" role="img" aria-label="Rukkilillede aed, ${n} lille">
+    <defs><linearGradient id="tjGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6b4"/><stop offset="1" stop-color="#a9d08a"/></linearGradient></defs>
+    <rect x="0" y="58" width="320" height="42" rx="14" fill="url(#tjGrass)"/>
+    ${fl.map(f => { const g = cornflower(f.x, f.base - 21 * f.s, f.s, f.i + 1); return f.i === show - 1 && grow ? `<g class="grow">${g}</g>` : g; }).join('')}
+    ${n === 0 ? '<text x="160" y="84" text-anchor="middle" font-size="12" fill="#4a6b35">🌱</text>' : ''}
+  </svg>`;
+}
+const lill = n => n === 1 ? '1 lill' : n + ' lille';
+const MILESTONES = { 7: 'Seitse lille – see on juba väike peenar!', 30: 'Kolmkümmend lille – sinu aed õitseb!', 50: 'Viiskümmend lille – terve rukkilillepõld!', 100: 'Sada lille! Oled tõeline aednik!' };
+
+/* ---------- Seasons: Christmas 20–26 Dec, New Year 27 Dec – 6 Jan ---------- */
+function seasonNow(d) {
+  d = d || new Date(); const m = d.getMonth() + 1, day = d.getDate();
+  if (m === 12 && day >= 20 && day <= 26) return 'xmas';
+  if ((m === 12 && day >= 27) || (m === 1 && day <= 6)) return 'newyear';
+  return '';
+}
+const SEASON = seasonNow();
+const seasonGreeting = () => SEASON === 'xmas' ? `🎄 Häid jõule, ${NAME}!` : SEASON === 'newyear' ? `🎆 Head uut aastat, ${NAME}!` : '';
+function snowHTML() {
+  if (!SEASON) return '';
+  const r = rnd(42);
+  let flakes = '';
+  for (let i = 0; i < 28; i++) flakes += `<i style="left:${f1(r() * 100)}%;animation-duration:${f1(7 + r() * 8)}s;animation-delay:-${f1(r() * 12)}s;font-size:${f1(10 + r() * 12)}px">❄</i>`;
+  return `<div class="snow" aria-hidden="true">${flakes}</div>`;
+}
+
 function logStats() {
   const log = store.get('tj_log', []);
   if (!log.length) return 'Täna on hea päev alustamiseks.';
@@ -896,10 +961,15 @@ function homeView() {
     <div class="hero">
       ${figureSVG({ eL: [70, 58], eR: [130, 58], hL: [82, 26], hR: [118, 26] }, '', 'Naine istub toolil, käed üleval')}
       <h1>Toolijooga</h1>
+      ${SEASON ? `<p class="season">${seasonGreeting()}</p>` : ''}
       <p class="cheer">Hakkame, ${NAME}!</p>
       <p class="muted">${greeting()} Rahulikud harjutused toolil istudes ja seistes.</p>
     </div>
-    <div class="stat">${logStats()}</div>
+    <div class="stat garden-box">
+      ${gardenSVG(store.get('tj_log', []).length)}
+      <div>${store.get('tj_log', []).length ? `Sinu rukkilillede aias on <b>${lill(store.get('tj_log', []).length)}</b>.` : 'Iga harjutuskord istutab sinu aeda ühe rukkilille. 🌱'}</div>
+      <div class="muted small">${logStats()}</div>
+    </div>
     <button class="btn" data-go="#/kava"><span class="big">▶</span> Alusta harjutamist</button>
     <button class="btn sec" data-go="#/raamat"><span class="big">📖</span> Harjutuste raamat</button>
     <button class="btn sec" data-go="#/ohutus"><span class="big">⚠️</span> Enne alustamist loe</button>
@@ -907,7 +977,8 @@ function homeView() {
       <span class="muted">Teksti suurus:</span>
       ${SIZES.map((s, i) => `<button class="chip" data-size="${s}" aria-pressed="${s === size}" style="font-size:${18 + i * 5}px">A</button>`).join('')}
     </div>
-    <p class="center" style="margin-top:22px"><button class="chip" data-go="#/treener" style="padding:0 18px">👤 Vali treener</button> <button class="chip" data-go="#/pere" style="padding:0 18px">🎙 Pere hääl</button></p>`;
+    <p class="center" style="margin-top:22px"><button class="chip" data-go="#/treener" style="padding:0 18px">👤 Vali treener</button> <button class="chip" data-go="#/pere" style="padding:0 18px">🎙 Pere hääl</button></p>
+    ${snowHTML()}`;
 }
 
 function familyGroups() {
@@ -920,6 +991,31 @@ function familyGroups() {
   ];
 }
 let recorder = null, micStream = null;
+const MSG_SLOTS = 5;
+// Messages recorded on this device (IndexedDB) plus any built into the app (audio/family.json).
+async function messageKeys() {
+  const local = (await idb.keys()).filter(k => /^msg\d+$/.test(k));
+  let built = [];
+  try { const r = await fetch('audio/family.json'); if (r.ok) built = Object.keys(await r.json()).filter(k => /^msg\d+$/.test(k)); } catch (e) {}
+  return [...new Set(local.concat(built))];
+}
+async function loadMessage(key) {
+  try {
+    const rec = await idb.get(key);
+    if (rec && rec.blob) return trimSilence(await decode(await rec.blob.arrayBuffer()));
+    const r = await fetch('audio/' + key + '.mp3');
+    return r.ok ? await decode(await r.arrayBuffer()) : null;
+  } catch (e) { return null; }
+}
+async function playMessage(key, afterVoice) {
+  if (!audio()) return;
+  const b = await loadMessage(key);
+  if (!b) return;
+  if (!afterVoice) voiceStop();
+  const t = Math.max(actx.currentTime + 0.05, voiceEnd + (afterVoice ? 0.6 : 0));
+  const s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(t);
+  voiceSrc.push(s); voiceEnd = t + b.duration;
+}
 
 async function familyView() {
   $app.className = 'wrap';
@@ -942,6 +1038,14 @@ async function familyView() {
     <h1>🎙 Pere hääl</h1>
     <p>Salvesta juhised oma häälega – siis kuuleb Ingrid harjutuste ajal sinu häält. Lauseid, mida pole salvestatud, loeb ette Külli.</p>
     <p class="muted en">Family voice: record the prompts in your own voice. Tap 🎙, read the sentence, tap ⏹. Anything not recorded is read by the built-in voice (Külli). Recordings stay on this device.</p>
+    <h2>💌 Tervitused ${NAME}ile</h2>
+    <p>Salvesta lühike tervitus – üks neist mängib pärast harjutusi. Näiteks: „Tubli, ema! Oleme sinu üle uhked.“</p>
+    <p class="muted en">Messages for ${NAME}: record up to ${MSG_SLOTS} short messages. One plays at random when she finishes a session. Grandchildren especially welcome!</p>
+    ${Array.from({ length: MSG_SLOTS }, (_, i) => { const k = 'msg' + (i + 1), rec = have.has(k); return `<div class="rec-row">
+      <div class="rec-text">${rec ? '<span class="ok">✓</span> ' : ''}Tervitus ${i + 1}</div>
+      <div class="rec-btns"><button class="chip rec" data-act="rec" data-key="${k}" data-text="Tervitus ${i + 1}">🎙 Salvesta</button>
+      ${rec ? `<button class="chip" data-act="msgplay" data-key="${k}">▶ Kuula</button><button class="chip" data-act="recdel" data-key="${k}" data-text="Tervitus ${i + 1}" aria-label="Kustuta">🗑</button>` : ''}</div></div>`; }).join('')}
+    <h2 style="margin-top:1.2em">🗣 Juhised sinu häälega</h2>
     <div class="stat"><b>Salvestatud ${done} / ${short.length}</b> lauset<br>
       <button class="chip" data-act="family" aria-pressed="${familyOn()}" style="margin-top:10px">Kasuta pere häält: ${familyOn() ? 'sees' : 'väljas'}</button></div>
     ${groups.map(g => g.long
@@ -954,7 +1058,8 @@ async function familyView() {
     </div>`;
 }
 
-async function startRecording(el, text) {
+async function startRecording(el, text, key) {
+  key = key || clipKey(text);
   if (recorder) { recorder.stop(); return; }
   voiceStop();
   try {
@@ -973,10 +1078,10 @@ async function startRecording(el, text) {
     recorder = null;
     micStream.getTracks().forEach(t => t.stop()); micStream = null;
     if (blob.size > 1000) {
-      await idb.set(clipKey(text), { blob, type: blob.type, text: speechFor(text), when: Date.now() });
+      await idb.set(key, { blob, type: blob.type, text: speechFor(text), when: Date.now() });
       clips.delete(clipUrl(text));
       await familyView();
-      speak([text]);
+      if (/^msg\d+$/.test(key)) playMessage(key); else speak([text]);
     } else { await familyView(); }
   };
   recorder.start();
@@ -1238,17 +1343,32 @@ function finishSession() {
   const mins = Math.max(1, Math.round((Date.now() - s.started) / 60000));
   const log = store.get('tj_log', []); log.push(new Date().toISOString()); store.set('tj_log', log.slice(-200));
   session = null;
-  sound.chime(); speak([PHRASES.done]);
+  sound.chime();
+  const n = Math.min(store.get('tj_log', []).length, 200);
   history.replaceState(null, '', '#/valmis');
   $app.className = 'wrap';
   $app.innerHTML = `
     <div class="done">
-      <div class="flower" aria-hidden="true">🌼</div>
       <h1 class="cheer">Tubli, ${NAME}!!!</h1>
       <p style="font-size:1.2rem">Harjutused on tehtud.<br>Täna harjutasid umbes <b>${mins} ${mins === 1 ? 'minut' : 'minutit'}</b>.</p>
+      <div class="stat garden-box">${gardenSVG(n, true)}
+        <div>🌱 Istutasid aeda uue rukkilille!<br>Nüüd on seal <b>${lill(n)}</b>.</div>
+        ${MILESTONES[n] ? `<div class="milestone">🎉 ${MILESTONES[n]}</div>` : ''}
+      </div>
+      <div id="msgbox"></div>
+      ${SEASON ? `<p class="season">${SEASON === 'xmas' ? '🎄 Häid pühi!' : '🎆 Head uut aastat!'}</p>` : ''}
       <p class="muted">Joo klaas vett ja puhka hetk.</p>
       <button class="btn" data-go="#/">Avalehele</button>
+      ${snowHTML()}
     </div>`;
+  // Kind words first, then (if the family recorded any) a random family message.
+  speak([PHRASES.done]).then(async () => {
+    const keys = await messageKeys();
+    if (!keys.length || !$app.querySelector('#msgbox')) return;
+    const key = keys[Math.floor(Math.random() * keys.length)];
+    $app.querySelector('#msgbox').innerHTML = `<div class="box reps msg">💌 <b>Tervitus perelt!</b><br><button class="chip" data-act="msgplay" data-key="${key}" style="margin-top:8px">▶ Kuula uuesti</button></div>`;
+    playMessage(key, true);
+  });
 }
 
 function quitSession() {
@@ -1289,9 +1409,10 @@ $app.addEventListener('click', ev => {
   if (a === 'quit') return go('#/');
   if (a === 'char') { store.set('tj_char', el.dataset.id); setCharacter(el.dataset.id); return trainerView(); }
   if (a === 'randstand') { store.set('tj_rand_stand', !store.get('tj_rand_stand', false)); return planView(); }
-  if (a === 'rec') return startRecording(el, el.dataset.text);
+  if (a === 'rec') return startRecording(el, el.dataset.text, el.dataset.key);
+  if (a === 'msgplay') return playMessage(el.dataset.key);
   if (a === 'recplay') { voiceStop(); return speak([el.dataset.text]); }
-  if (a === 'recdel') { if (confirm('Kustutan selle salvestuse? (Delete this recording?)')) idb.del(clipKey(el.dataset.text)).then(() => { clips.delete(clipUrl(el.dataset.text)); familyView(); }); return; }
+  if (a === 'recdel') { if (confirm('Kustutan selle salvestuse? (Delete this recording?)')) idb.del(el.dataset.key || clipKey(el.dataset.text)).then(() => { clips.delete(clipUrl(el.dataset.text)); familyView(); }); return; }
   if (a === 'family') { store.set('tj_family', !familyOn()); clips.clear(); return familyView(); }
   if (a === 'export') return exportRecordings();
   if (a === 'listen') {

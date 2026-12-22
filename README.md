@@ -11,6 +11,11 @@ The name used on the start and finish screens is set by `NAME` near the top of `
   warm-up and ends with relaxation; the middle is random, avoiding last session's picks. Standing moves are optional and grouped. Shows each exercise, animates it with spoken-style cues ("Hinga sisse…"), counts down, chimes between exercises and keeps the screen awake.
 - **👤 Vali treener** (choose trainer): Maret (default, silver-haired instructor), Aino (grandmother), Toomas (male coach)
   or a simple faceless pictogram — all in Estonian blue, black and white.
+- **🌱 Cornflower garden** (rukkilillede aed): every finished session plants a blue cornflower, Estonia's national flower,
+  in a meadow on the start screen, with small celebrations at 7, 30, 50 and 100 flowers.
+- **💌 Family messages**: on the Pere hääl page the family can record up to 5 short messages; one plays at random
+  after each session. Exported/imported like the other recordings (keys msg1–msg5).
+- **🎄 Seasons**: 20–26 Dec "Häid jõule" with snow and a Santa hat on the trainer; 27 Dec – 6 Jan "Head uut aastat".
 - Large buttons, adjustable text size, no login, no adverts, no data leaves the device.
 - **Narrated in Estonian**: a calm voice ("Külli", University of Tartu neural TTS, slightly slowed) speaks the cues during sessions,
   and every book page and the safety page has a **🔊 Kuula juhendit** (listen) button. Clips are stored in `audio/` and work offline.

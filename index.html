@@ -119,6 +119,8 @@
   .rec-btns .chip { padding: 0 14px; }
   .chip.recording { background: #c62828; border-color: #c62828; color: #fff; }
   .en { font-size: .85rem; }
+  .random-box { margin-top: 26px; padding-top: 8px; border-top: 2px dashed var(--line); text-align: center; }
+  .random-box .chip { padding: 0 16px; margin-top: 2px; }
   .cheer { font-size: 1.9rem; font-weight: 800; color: var(--blue); margin: .1em 0 .3em; }
   .done h1.cheer { font-size: 2.3rem; }
   details { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 16px; margin-top: 16px; }
@@ -614,6 +616,25 @@ const PLANS = {
   pikk: { name: 'Täispikk kava', about: 'istudes · umbes 15 minutit', secs: 60, ids: SEATED.map(e => e.id) },
   tasakaal: { name: 'Tasakaal seistes', about: 'seistes, toolist kinni hoides · umbes 10 minutit', secs: 50, ids: ['hingamine', 'olad', 'kael'].concat(STANDING.map(e => e.id), ['lodvestus']) }
 };
+// "Random" plan: a fresh mix each time, but always a safe shape —
+// breathing + one warm-up first, random middle (standing moves grouped together, optional),
+// relaxation last. Exercises used last time are pushed to the back of the queue.
+const RANDOM_WARMUPS = ['kael', 'olad'];
+function makeRandomPlan() {
+  const withStanding = store.get('tj_rand_stand', false);
+  const last = new Set(store.get('tj_rand_last', []));
+  const pick = (pool, n) => pool
+    .map(id => ({ id, w: Math.random() + (last.has(id) ? 1 : 0) }))
+    .sort((a, b) => a.w - b.w).slice(0, n).map(x => x.id)
+    .sort(() => Math.random() - 0.5);
+  const warm = pick(RANDOM_WARMUPS, 1);
+  const seatedPool = SEATED.map(e => e.id).filter(id => !['hingamine', 'lodvestus'].concat(warm).includes(id));
+  const seated = pick(seatedPool, withStanding ? 4 : 6);
+  const standing = withStanding ? pick(STANDING.map(e => e.id), 3) : [];
+  store.set('tj_rand_last', seated.concat(standing, warm));
+  return { name: 'Juhuslik kava', secs: 50, ids: ['hingamine'].concat(warm, seated, standing, ['lodvestus']) };
+}
+
 const PREP_SECS = 6, MOVE_SECS = 12;
 // Standing up or sitting back down between exercises gets extra time and its own instruction.
 function transitionAt(plan, idx) {
@@ -911,6 +932,12 @@ function planView() {
       <button class="btn ${k === 'luhike' ? '' : 'sec'}" data-go="#/harjuta/${k}">
         <span class="stack">${p.name}<small>${p.about} · ${p.ids.length} harjutust</small></span>
       </button>`).join('')}
+    <div class="random-box">
+      <button class="btn" data-go="#/harjuta/juhuslik">
+        <span class="big">🎲</span><span class="stack">Juhuslikud harjutused<small>iga kord erinev valik · umbes 10 minutit</small></span>
+      </button>
+      <button class="chip" data-act="randstand" aria-pressed="${store.get('tj_rand_stand', false)}">🧍 Lisa ka seistes harjutusi: ${store.get('tj_rand_stand', false) ? 'jah' : 'ei'}</button>
+    </div>
     <p class="muted center" style="margin-top:20px">Pane telefon või tahvel enda ette nii, et ekraan on hästi näha.</p>`;
 }
 
@@ -990,7 +1017,7 @@ function pageView(id) {
 let session = null, ticker = 0;
 
 function startSession(planKey) {
-  const plan = PLANS[planKey];
+  const plan = planKey === 'juhuslik' ? makeRandomPlan() : PLANS[planKey];
   if (!plan) return go('#/kava');
   audio();
   session = { plan, idx: 0, phase: 'prep', left: prepSecs(plan, 0), paused: false, anim: null, started: Date.now() };
@@ -1152,6 +1179,7 @@ $app.addEventListener('click', ev => {
   if (el.dataset.size) { store.set('tj_size', +el.dataset.size); applySize(); return homeView(); }
   const a = el.dataset.act;
   if (a === 'quit') return go('#/');
+  if (a === 'randstand') { store.set('tj_rand_stand', !store.get('tj_rand_stand', false)); return planView(); }
   if (a === 'rec') return startRecording(el, el.dataset.text);
   if (a === 'recplay') { voiceStop(); return speak([el.dataset.text]); }
   if (a === 'recdel') { if (confirm('Kustutan selle salvestuse? (Delete this recording?)')) idb.del(clipKey(el.dataset.text)).then(() => { clips.delete(clipUrl(el.dataset.text)); familyView(); }); return; }

@@ -833,6 +833,73 @@ const sound = {
   tick() { if (this.on()) tone(520, 0, .15, .12); }
 };
 
+/* ---------- Gentle music: composed live on the device (no recordings, no licences, works offline) ----------
+   Kannel-like plucked melody over soft pads, calm folk progression in D minor (Dm – F – C – Am).
+   Never repeats exactly, and drops quietly under the voice whenever Külli (or the family) speaks. */
+const music = {
+  on: () => store.get('tj_music', true),
+  playing: false, timer: 0, out: null, next: 0, step: 0, last: 64,
+  chords: [[50, 57, 62, 65], [53, 60, 65, 69], [48, 55, 60, 64], [45, 52, 57, 64]],
+  scale: [57, 60, 62, 64, 65, 67, 69, 72, 74],
+  hz: m => 440 * Math.pow(2, (m - 69) / 12),
+  start() {
+    if (!this.on() || this.playing) return;
+    const a = audio(); if (!a) return;
+    this.playing = true;
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+    this.out = a.createGain(); this.out.gain.value = 0.0001;
+    this.out.connect(lp).connect(a.destination);
+    this.out.gain.setTargetAtTime(1, a.currentTime, 1.2);
+    this.next = a.currentTime + 0.3; this.step = 0;
+    this.timer = setInterval(() => this.tick(), 250); this.tick();
+  },
+  stop(fade = 1) {
+    if (!this.playing) return;
+    this.playing = false; clearInterval(this.timer);
+    const o = this.out, t = actx.currentTime;
+    o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.setTargetAtTime(0.0001, t, fade / 3);
+    setTimeout(() => { try { o.disconnect(); } catch (e) {} }, fade * 1000 + 3500);
+  },
+  tick() {
+    const a = actx; if (!a || !this.playing) return;
+    const target = session && session.paused ? 0.0001 : voiceBusy() ? 0.3 : 1;   // duck under speech
+    this.out.gain.setTargetAtTime(target, a.currentTime, 0.2);
+    const beat = 60 / 56;
+    while (this.next < a.currentTime + 1.5) { this.bar(this.next, this.step, beat); this.next += beat; this.step++; }
+  },
+  bar(t, i, beat) {
+    const ch = this.chords[Math.floor(i / 4) % 4], pos = i % 4;
+    if (pos === 0) { this.pad(t, ch, beat * 4); this.pluck(t, ch[0] - 12, 0.05); }
+    if (pos !== 0 && Math.random() < 0.3) return;                          // breathing space
+    const tones = ch.map(m => m + 12);
+    let cand = this.scale.filter(m => Math.abs(m - this.last) <= 5);
+    if (pos === 0 || Math.random() < 0.55) cand = cand.filter(m => tones.some(c => (c - m) % 12 === 0)).concat(cand.length ? [] : this.scale);
+    const m = cand.length ? cand[Math.floor(Math.random() * cand.length)] : tones[1];
+    this.last = m;
+    this.pluck(t + (Math.random() - .5) * 0.03, m, 0.055);
+    if (Math.random() < 0.15) this.pluck(t + beat / 2, this.scale[Math.max(0, this.scale.indexOf(m) - 1)] || m, 0.04);
+  },
+  pluck(t, midi, vol) {
+    const a = actx, f = this.hz(midi), g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+    g.connect(this.out);
+    [[1, 1], [2, .35], [3, .12], [4.02, .05]].forEach(([k, v]) => {
+      const o = a.createOscillator(), og = a.createGain();
+      o.frequency.value = f * k; og.gain.value = v;
+      o.connect(og).connect(g); o.start(t); o.stop(t + 3.1);
+    });
+  },
+  pad(t, notes, dur) {
+    const a = actx;
+    notes.forEach(m => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'triangle'; o.frequency.value = this.hz(m); o.detune.value = (Math.random() - .5) * 10;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.014, t + dur * 0.4); g.gain.linearRampToValueAtTime(0.0001, t + dur + 1);
+      o.connect(g).connect(this.out); o.start(t); o.stop(t + dur + 1.1);
+    });
+  }
+};
+
 /* ---------- Narration (pre-recorded Estonian voice clips in audio/) ----------
    Each phrase lives in audio/<hash>.mp3, where <hash> is computed from the spoken text.
    Regenerate with: node tools/make-voice.js  (a family recording can replace any file). */
@@ -1222,7 +1289,7 @@ function startSession(planKey) {
   session = { plan, idx: 0, phase: 'prep', left: prepSecs(plan, 0), paused: false, anim: null, started: Date.now() };
   // Preload this plan's voice clips so they play on time.
   Object.values(PHRASES).concat(...plan.ids.map(id => [byId[id].title].concat(byId[id].frames.map(f => f.say)))).forEach(t => t && loadClip(t));
-  keepAwake(true);
+  keepAwake(true); music.start();
   renderSession();
   clearInterval(ticker);
   let last = performance.now();
@@ -1267,6 +1334,7 @@ function renderSession() {
     <div class="toggles">
       <button class="chip" data-act="sound" aria-pressed="${sound.on()}">🔔 Heli ${sound.on() ? 'sees' : 'väljas'}</button>
       <button class="chip" data-act="voice" aria-pressed="${voiceOn()}">🗣 Hääl ${voiceOn() ? 'sees' : 'väljas'}</button>
+      <button class="chip" data-act="music" aria-pressed="${music.on()}">🎵 Muusika ${music.on() ? 'sees' : 'väljas'}</button>
     </div>`;
   $app.className = 'wrap wide';
   if (s.phase === 'prep') {
@@ -1343,7 +1411,7 @@ function finishSession() {
   const mins = Math.max(1, Math.round((Date.now() - s.started) / 60000));
   const log = store.get('tj_log', []); log.push(new Date().toISOString()); store.set('tj_log', log.slice(-200));
   session = null;
-  sound.chime();
+  sound.chime(); music.stop(4);
   const n = Math.min(store.get('tj_log', []).length, 200);
   history.replaceState(null, '', '#/valmis');
   $app.className = 'wrap';
@@ -1372,7 +1440,7 @@ function finishSession() {
 }
 
 function quitSession() {
-  clearInterval(ticker); stopAll(); keepAwake(false); voiceStop();
+  clearInterval(ticker); stopAll(); keepAwake(false); voiceStop(); music.stop();
   session = null;
 }
 
@@ -1431,6 +1499,7 @@ $app.addEventListener('click', ev => {
     if (session.paused) voiceStop();
     el.textContent = session.paused ? '▶ Jätka' : '❚❚ Paus';
   } else if (a === 'sound') { store.set('tj_sound', !sound.on()); renderToggle(el, sound.on(), '🔔 Heli'); }
+  else if (a === 'music') { const v = !music.on(); store.set('tj_music', v); renderToggle(el, v, '🎵 Muusika'); v ? music.start() : music.stop(); }
   else if (a === 'voice') { const v = !voiceOn(); store.set('tj_voice', v); renderToggle(el, v, '🗣 Hääl'); if (!v) voiceStop(); }
 });
 function renderToggle(el, on, label) { el.setAttribute('aria-pressed', on); el.textContent = `${label} ${on ? 'sees' : 'väljas'}`; }

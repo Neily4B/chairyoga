@@ -16,6 +16,8 @@ The name used on the start and finish screens is set by `NAME` near the top of `
 - **💌 Family messages**: on the Pere hääl page the family can record up to 5 short messages; one plays at random
   after each session. Exported/imported like the other recordings (keys msg1–msg5).
 - **🎄 Seasons**: 20–26 Dec "Häid jõule" with snow and a Santa hat on the trainer; 27 Dec – 6 Jan "Head uut aastat".
+- **🎵 Gentle music** during sessions: composed live on the device (kannel-like plucks over soft pads, D minor folk
+  progression), so no licensing, no downloads, works offline. Ducks under the voice; 🎵 Muusika toggle on the session screen.
 - Large buttons, adjustable text size, no login, no adverts, no data leaves the device.
 - **Narrated in Estonian**: a calm voice ("Külli", University of Tartu neural TTS, slightly slowed) speaks the cues during sessions,
   and every book page and the safety page has a **🔊 Kuula juhendit** (listen) button. Clips are stored in `audio/` and work offline.

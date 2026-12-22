@@ -1045,6 +1045,7 @@ function homeView() {
       ${SIZES.map((s, i) => `<button class="chip" data-size="${s}" aria-pressed="${s === size}" style="font-size:${18 + i * 5}px">A</button>`).join('')}
     </div>
     <p class="center" style="margin-top:22px"><button class="chip" data-go="#/treener" style="padding:0 18px">👤 Vali treener</button> <button class="chip" data-go="#/pere" style="padding:0 18px">🎙 Pere hääl</button></p>
+    <p class="center" style="margin-top:12px"><button class="chip" data-act="music" aria-pressed="${music.on()}" style="padding:0 18px">🎵 Muusika ${music.on() ? 'sees' : 'väljas'}</button></p>
     ${snowHTML()}`;
 }
 
@@ -1481,6 +1482,7 @@ $app.addEventListener('click', ev => {
   if (a === 'msgplay') return playMessage(el.dataset.key);
   if (a === 'recplay') { voiceStop(); return speak([el.dataset.text]); }
   if (a === 'recdel') { if (confirm('Kustutan selle salvestuse? (Delete this recording?)')) idb.del(el.dataset.key || clipKey(el.dataset.text)).then(() => { clips.delete(clipUrl(el.dataset.text)); familyView(); }); return; }
+  if (a === 'music') { const v = !music.on(); store.set('tj_music', v); renderToggle(el, v, '🎵 Muusika'); if (session) { v ? music.start() : music.stop(); } return; }
   if (a === 'family') { store.set('tj_family', !familyOn()); clips.clear(); return familyView(); }
   if (a === 'export') return exportRecordings();
   if (a === 'listen') {
@@ -1499,7 +1501,6 @@ $app.addEventListener('click', ev => {
     if (session.paused) voiceStop();
     el.textContent = session.paused ? '▶ Jätka' : '❚❚ Paus';
   } else if (a === 'sound') { store.set('tj_sound', !sound.on()); renderToggle(el, sound.on(), '🔔 Heli'); }
-  else if (a === 'music') { const v = !music.on(); store.set('tj_music', v); renderToggle(el, v, '🎵 Muusika'); v ? music.start() : music.stop(); }
   else if (a === 'voice') { const v = !voiceOn(); store.set('tj_voice', v); renderToggle(el, v, '🗣 Hääl'); if (!v) voiceStop(); }
 });
 function renderToggle(el, on, label) { el.setAttribute('aria-pressed', on); el.textContent = `${label} ${on ? 'sees' : 'väljas'}`; }

@@ -212,7 +212,7 @@ const BASE = {
   kL: [85, 160], kR: [115, 160],
   aL: [85, 212], aR: [115, 212],
   tL: [79, 219], tR: [121, 219],
-  hr: 6.5, eyes: 1
+  hr: 6.5, eyes: 1, look: 0
 };
 // Standing beside the chair (chair on the left), left hand resting on the chair back.
 const BASE_STAND = {
@@ -224,7 +224,7 @@ const BASE_STAND = {
   kL: [121, 180], kR: [139, 180],
   aL: [121, 222], aR: [139, 222],
   tL: [114, 228], tR: [146, 228],
-  hr: 6.5, eyes: 1, stand: 1
+  hr: 6.5, eyes: 1, stand: 1, look: 0
 };
 BASE.stand = 0;
 const P = (o, base) => Object.assign({}, base || BASE, o || {});
@@ -409,7 +409,7 @@ function poseSVG(p) {
       ${hairBack(hx, hy)}
       ${C.face ? `<ellipse cx="${f1(hx - 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/><ellipse cx="${f1(hx + 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/>` : ''}
       <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${C.face ? 11.5 : 12}" ry="${C.face ? 14 : 13}" fill="${C.skin}"/>
-      ${faceSVG(hx, hy, p.eyes > 0.5)}
+      ${faceSVG(hx + (p.look || 0) * 3.6, hy, p.eyes > 0.5)}
       ${hairFront(hx, hy)}
       ${SEASON === 'xmas' ? santaHat(hx, hy) : ''}
     </g>
@@ -463,10 +463,39 @@ const kneeR = Object.assign({}, hold, { kR: [116, 136], aR: [117, 186], tR: [123
 const legR = Object.assign({}, hold, { kR: [115, 156], aR: [118, 174], tR: [119, 163] });
 const liftR = Object.assign({}, hold, { kR: [116, 152], aR: [118, 198] });
 
+// Arms crossed over the chest (sit-to-stand)
+const crossSit = { eL: [72, 110], eR: [128, 110], hL: [112, 94], hR: [88, 94] };
+const crossLean = { head: [100, 66], neck: [100, 86], sL: [81, 94], sR: [119, 94], eL: [73, 120], eR: [127, 120], hL: [111, 106], hR: [89, 106], hipL: [90, 146], hipR: [110, 146] };
+const standUp = { stand: 1, head: [100, 26], neck: [100, 48], sL: [80, 56], sR: [120, 56], eL: [72, 82], eR: [128, 82], hL: [112, 68], hR: [88, 68],
+  hipL: [91, 120], hipR: [109, 120], kL: [88, 168], kR: [112, 168] };
+// Seated forward fold: long back, hands slide down the shins
+const foldSit = { head: [100, 110], neck: [100, 120], sL: [80, 118], sR: [120, 118], eL: [76, 150], eR: [124, 150], hL: [84, 186], hR: [116, 186], eyes: 0 };
+// Figure-4 hip opener: right ankle resting on the left knee
+const fig4R = { kR: [138, 146], aR: [94, 157], tR: [84, 154], hR: [132, 143], eR: [130, 116], hL: [96, 156], eL: [74, 124] };
+const fig4Lean = Object.assign({}, fig4R, { head: [100, 62], neck: [100, 83], sL: [80, 91], sR: [120, 91], eR: [131, 120], eL: [74, 126] });
+// Eagle arms (simple version: elbows together, forearms up)
+const eagle = { eL: [104, 106], eR: [97, 101], hL: [110, 74], hR: [90, 76] };
+// Cow-face arms with a towel: right hand behind the neck, left hand behind the lower back
+const cowR = { eR: [128, 44], hR: [113, 70], eL: [70, 118], hL: [88, 134], head: [98, 52] };
+// Standing yoga poses (chair on the left, left hand on the chair back)
+const SB = BASE_STAND;
+const mountain = { hR: [151, 128], eR: [153, 100] };
+const hingeStand = { head: [100, 66], neck: [110, 80], sL: [96, 88], sR: [128, 90], eL: [84, 100], eR: [98, 104], hL: [70, 108], hR: [76, 109], hipL: [123, 134], hipR: [141, 134] };
+const wide = { kL: [114, 180], kR: [152, 180], aL: [104, 222], aR: [164, 222], tL: [97, 228], tR: [171, 228] };
+const triangle = Object.assign({}, wide, { head: [108, 60], neck: [118, 74], sL: [104, 88], sR: [138, 72], eL: [88, 100], hL: [76, 110], eR: [146, 46], hR: [152, 22], hipL: [122, 136], hipR: [140, 134] });
+const sideAngle = Object.assign({}, triangle, { eR: [138, 44], hR: [112, 34] });
+const warrior = { hipL: [121, 142], hipR: [141, 142], kL: [114, 184], kR: [162, 178], aL: [102, 222], aR: [164, 222], tL: [95, 228], tR: [172, 228],
+  head: [132, 48], neck: [131, 70], sL: [112, 78], sR: [150, 78], eL: [96, 96], hL: [80, 110], eR: [172, 78], hR: [194, 78], look: 1 };
+const treeR = { kR: [156, 178], aR: [128, 210], tR: [136, 216], eR: [154, 100], hR: [136, 90] };
+const treeLean = shift(SB, -3, 0, ['head', 'neck', 'sL', 'sR', 'hipL', 'hipR']);
+
 function ankleFrames(side) {
   const m = side === 'R' ? (o => o) : mirror;
   const [ax, ay] = [118, 198], r = 7;
   const out = [{ d: 1.5, p: m(Object.assign({}, liftR, { tR: [ax + r, ay] })), say: side === 'R' ? 'Tõsta parem jalg' : 'Tõsta vasak jalg' }];
+  for (let k = 0; k < 2; k++) out.push(
+    { d: 1.4, p: m(Object.assign({}, liftR, { tR: [ax + 2, ay + 9] })), say: 'Varbad ette' },
+    { d: 1.4, p: m(Object.assign({}, liftR, { tR: [ax + 2, ay - 9] })), say: 'Varbad enda poole' });
   for (let k = 0; k < 2; k++) {
     for (const a of [90, 180, 270, 360]) {
       const rad = a * Math.PI / 180;
@@ -589,7 +618,7 @@ const EX = [
   },
   {
     id: 'pahkluu', title: 'Pahkluu ringid', sub: 'Liigutab pahkluid ja parandab vereringet.',
-    steps: ['Hoia kätega tooli istmest kinni.', 'Tõsta parem jalg veidi põrandast üles.', 'Tee jalalabaga aeglaseid ringe ühele ja siis teisele poole.', 'Korda vasaku jalaga.'],
+    steps: ['Hoia kätega tooli istmest kinni.', 'Tõsta parem jalg veidi põrandast üles.', 'Siruta varbad ette ja tõmba siis enda poole.', 'Tee jalalabaga aeglaseid ringe ühele ja siis teisele poole.', 'Korda vasaku jalaga.'],
     reps: '5 ringi kummaski suunas',
     care: 'Kui jalga on raske üleval hoida, jäta kand põrandale ja liiguta ainult varbaid.',
     frames: ankleFrames('R').concat(ankleFrames('L'))
@@ -612,6 +641,92 @@ const EX = [
     frames: [
       { d: 1.5, p: { eL: [79, 106], eR: [121, 106], hL: [84, 98], hR: [116, 98], hr: 5 }, say: 'Rusikas' },
       { d: 1.5, p: { eL: [79, 106], eR: [121, 106], hL: [84, 98], hR: [116, 98], hr: 10 }, say: 'Sõrmed laiali' }
+    ]
+  },
+  {
+    id: 'pea-poore', title: 'Pea pööramine', sub: 'Vabastab kaela, et oleks lihtsam üle õla vaadata.',
+    steps: ['Istu sirgelt, õlad on lõdvad.', 'Pööra pead aeglaselt vasakule ja vaata üle õla.', 'Too pea tagasi keskele.', 'Pööra pead aeglaselt paremale ja too tagasi keskele.'],
+    reps: '3 korda kummalegi poole',
+    care: 'Pööra ainult nii palju, kui on mugav. Ära tõmba ega rapsi.',
+    frames: [
+      { d: 3, p: { head: [97, 52], look: -1 }, say: 'Vaata üle vasaku õla' },
+      { d: 2, p: { head: [97, 52], look: -1 }, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Tagasi keskele' },
+      { d: 3, p: { head: [103, 52], look: 1 }, say: 'Vaata üle parema õla' },
+      { d: 2, p: { head: [103, 52], look: 1 }, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Tagasi keskele' }
+    ]
+  },
+  {
+    id: 'ettepainutus', title: 'Ettepainutus istudes', sub: 'Venitab selga ja puusade tagaosa.',
+    steps: ['Istu tooli serva poole, jalad veidi laiemalt kui puusad.', 'Hinga sisse ja istu pikalt sirgelt.', 'Hinga välja ja kallu puusadest ette, selg jääb pikk.', 'Libista käed mööda säärt alla nii kaugele, kui on mugav.', 'Tõuse aeglaselt üles.'],
+    reps: '3 korda, hoia 3 hingetõmmet',
+    care: 'Kui sul on kõrge vererõhk, glaukoom või hakkab pea ringi käima, painuta ainult poolele teele ja tõuse aeglaselt.',
+    frames: [
+      { d: 3, p: {}, say: 'Hinga sisse, istu sirgelt' },
+      { d: 4, p: foldSit, say: 'Hinga välja, painuta ette' },
+      { d: 5, p: foldSit, say: 'Hoia ja hinga' },
+      { d: 4, p: {}, say: 'Tõuse aeglaselt üles' }
+    ]
+  },
+  {
+    id: 'puusad', title: 'Puusa avamine', sub: 'Venitab puusa ja tuharat.',
+    steps: ['Istu tooli serva poole, selg sirge.', 'Pane parem pahkluu vasakule põlvele. Kui see on raske, jäta jalg põrandale ja pane ainult ristis.', 'Hoia selg pikk ja kallu veidi ette, kuni tunned venitust.', 'Hoia mõni hingetõmme ja vaheta jalga.'],
+    reps: '1 kord kummagi jalaga, hoia 3–5 hingetõmmet',
+    care: 'Kui sul on puusaliigese endoproteesi, ära tee seda harjutust ilma arsti loata. Ära suru põlve jõuga alla.',
+    frames: [
+      { d: 3, p: fig4R, say: 'Parem pahkluu vasakule põlvele' },
+      { d: 3, p: fig4Lean, say: 'Kallu veidi ette' },
+      { d: 5, p: fig4Lean, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Jalg alla' },
+      { d: 3, p: mirror(fig4R), say: 'Vasak pahkluu paremale põlvele' },
+      { d: 3, p: mirror(fig4Lean), say: 'Kallu veidi ette' },
+      { d: 5, p: mirror(fig4Lean), say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Jalg alla' }
+    ]
+  },
+  {
+    id: 'kotkakaed', title: 'Kotkakäed', sub: 'Venitab õlgade tagaosa ja ülaselga.',
+    steps: ['Siruta käed enda ette.', 'Pane parem küünarnukk vasaku peale ja kõverda käed, nii et käeseljad või peopesad puutuvad.', 'Kui see on raske, kalli ennast: käed vastasõlgadele.', 'Tõsta küünarnukke veidi ja hinga rahulikult.', 'Vaheta käte asendit.'],
+    reps: '2 korda kummaltpoolt, hoia 3 hingetõmmet',
+    care: 'Ära tõmba ega suru. Kui õlg valutab, kasuta lihtsat kallistust.',
+    frames: [
+      { d: 3, p: eagle, say: 'Käed risti enda ette' },
+      { d: 5, p: eagle, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Käed alla' },
+      { d: 3, p: mirror(eagle), say: 'Teine käsi peale' },
+      { d: 5, p: mirror(eagle), say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Käed alla' }
+    ]
+  },
+  {
+    id: 'oladvenitus', title: 'Rätikuga õlavenitus', sub: 'Avab õlgu ja rinda. Vaja on väikest rätikut.',
+    steps: ['Võta rätiku ots paremasse kätte ja tõsta käsi üles.', 'Kõverda küünarnukk, nii et rätik ripub selja taga.', 'Võta vasaku käega selja tagant rätikust kinni.', 'Liiguta käsi mööda rätikut veidi teineteise poole, ainult nii palju, kui on mugav.', 'Hoia mõni hingetõmme ja vaheta käsi.'],
+    reps: '1 kord kummalegi poole, hoia 3–5 hingetõmmet',
+    care: 'Kui õlg valutab või on opereeritud, jäta see harjutus vahele. Käed ei pea kokku ulatuma.',
+    frames: [
+      { d: 3, p: { eR: [128, 48], hR: [130, 18] }, say: 'Parem käsi üles' },
+      { d: 3, p: cowR, say: 'Rätik selja taha' },
+      { d: 5, p: cowR, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Käed alla' },
+      { d: 3, p: mirror({ eR: [128, 48], hR: [130, 18] }), say: 'Vasak käsi üles' },
+      { d: 3, p: mirror(cowR), say: 'Rätik selja taha' },
+      { d: 5, p: mirror(cowR), say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Käed alla' }
+    ]
+  },
+  {
+    id: 'tousmine', title: 'Toolilt tõusmine', sub: 'Tugevdab jalgu – kõige kasulikum harjutus iseseisvuse jaoks.',
+    steps: ['Tool on vastu seina, et see ei libiseks.', 'Istu tooli serva poole, jalad puusade laiuselt, põlvede all.', 'Pane käed risti rinnale. Kui vaja, toeta kätega tooli istmele.', 'Kallu ette, nina varvaste kohale, ja tõuse jalgadele toetudes püsti.', 'Seisa sirgelt ja istu siis aeglaselt tagasi.'],
+    reps: '5 korda',
+    care: 'Tõuse aeglaselt. Kui pea hakkab ringi käima, istu ja puhka. Kasuta käsi, kui vaja – see on täiesti lubatud.',
+    frames: [
+      { d: 2.5, p: crossSit, say: 'Käed risti rinnale' },
+      { d: 2, p: crossLean, say: 'Kallu ette' },
+      { d: 2.5, p: standUp, say: 'Tõuse püsti' },
+      { d: 2, p: standUp, say: 'Seisa sirgelt' },
+      { d: 2, p: crossLean, say: 'Istu aeglaselt' },
+      { d: 2, p: crossSit, say: 'Puhka' }
     ]
   },
   {
@@ -701,6 +816,56 @@ const EX = [
       { d: 2.5, p: { hR: [140, 131], eR: [156, 108], sL: [110, 69], sR: [141, 71], head: [124, 41], neck: [128, 62] }, say: 'Hoia ja hinga' },
       { d: 3, p: { hR: [141, 131], eR: [159, 108] }, say: 'Keskele' }
     ]
+  },
+  {
+    id: 'maesoon', stand: true, title: 'Mägi ja ettepainutus', sub: 'Sirge rüht, siis venitab selga ja jalgade tagaosa.',
+    steps: ['Seisa sirgelt, jalad puusade laiuselt – see on mägi.', 'Pööra end näoga tooli poole ja pane mõlemad käed tooli seljatoele.', 'Astu väike samm tagasi ja kallu puusadest ette, selg jääb pikk.', 'Hoia mõni hingetõmme.', 'Astu jalad tooli poole ja tõuse aeglaselt sirgeks.'],
+    reps: '3 korda, hoia 3 hingetõmmet',
+    care: 'Hoia kätega seljatoest, mitte istmest – see on kindlam. Ära lase pead alla madalamale kui süda, kui pea hakkab ringi käima.',
+    frames: [
+      { d: 3, p: mountain, say: 'Seisa sirgelt nagu mägi' },
+      { d: 4, p: hingeStand, say: 'Käed tooli seljale, kallu ette' },
+      { d: 5, p: hingeStand, say: 'Hoia ja hinga' },
+      { d: 4, p: mountain, say: 'Tõuse aeglaselt sirgeks' }
+    ]
+  },
+  {
+    id: 'kolmnurk', stand: true, title: 'Kolmnurk toega', sub: 'Avab rinda ja venitab keha külgi.',
+    steps: ['Seisa jalad laiali, tool vasakul pool.', 'Vasak käsi on tooli seljatoel.', 'Tõsta parem käsi lae poole ja ava rind.', 'Seejärel vii parem käsi kõrva kohale ja siruta.', 'Hoia mõni hingetõmme, tule tagasi ja korda teisele poole.'],
+    reps: '2 korda kummalegi poole, hoia 3–5 hingetõmmet',
+    care: 'Ära kallu kaugele. Toetu toolile kogu aeg.',
+    frames: [
+      { d: 3, p: wide, say: 'Jalad laiali' },
+      { d: 3.5, p: triangle, say: 'Parem käsi üles' },
+      { d: 4, p: triangle, say: 'Hoia ja hinga' },
+      { d: 3.5, p: sideAngle, say: 'Käsi üle kõrva' },
+      { d: 4, p: sideAngle, say: 'Hoia ja hinga' },
+      { d: 3, p: {}, say: 'Tagasi' }
+    ]
+  },
+  {
+    id: 'sodalane', stand: true, title: 'Sõdalane', sub: 'Tugevdab jalgu ja annab hea rühi.',
+    steps: ['Seisa tooli kõrval, vasak käsi tooli seljatoel.', 'Astu parem jalg laia sammuga küljele, varbad paremale.', 'Kõverda parem põlv, põlv jääb pahkluu kohale.', 'Siruta parem käsi õla kõrgusel küljele ja vaata üle käe.', 'Hoia mõni hingetõmme, siruta jalg ja astu tagasi. Korda teisele poole.'],
+    reps: '2 korda kummalegi poole, hoia 3 hingetõmmet',
+    care: 'Põlv ei tohi minna varvastest ette. Kõverda ainult natuke.',
+    frames: [
+      { d: 3, p: wide, say: 'Astu jalad laiali' },
+      { d: 3, p: warrior, say: 'Kõverda parem põlv' },
+      { d: 5, p: warrior, say: 'Hoia ja hinga' },
+      { d: 3, p: {}, say: 'Jalad kokku' }
+    ]
+  },
+  {
+    id: 'puu', stand: true, title: 'Puu', sub: 'Rahulik tasakaaluharjutus.',
+    steps: ['Seisa sirgelt ja hoia vasaku käega toolist kinni.', 'Vii kehakaal vasakule jalale.', 'Pööra parem põlv väljapoole ja pane parem kand vasaku pahkluu juurde, varbad jäävad põrandale.', 'Kui oled kindel, tõsta jalg kõrgemale sääre peale – mitte kunagi põlve peale.', 'Pane parem käsi rinnale ja hinga rahulikult. Vaheta jalga.'],
+    reps: '2 korda kummagi jalaga, hoia 5 hingetõmmet',
+    care: 'Hoia toolist kogu aeg kinni. Varbad võivad jääda põrandale – see on täiesti piisav.',
+    frames: [
+      { d: 2.5, p: treeLean, say: 'Raskus vasakule jalale' },
+      { d: 3, p: Object.assign({}, treeLean, treeR), say: 'Parem kand pahkluu juurde' },
+      { d: 6, p: Object.assign({}, treeLean, treeR), say: 'Hoia… ole rahulik' },
+      { d: 3, p: {}, say: 'Jalg alla' }
+    ]
   }
 ];
 const SEATED = EX.filter(e => !e.stand), STANDING = EX.filter(e => e.stand);
@@ -708,8 +873,9 @@ const byId = Object.fromEntries(EX.map(e => [e.id, e]));
 
 const PLANS = {
   luhike: { name: 'Lühike kava', about: 'istudes · umbes 7 minutit', secs: 45, ids: ['hingamine', 'kael', 'olad', 'kaed', 'kulg', 'marss', 'pahkluu', 'lodvestus'] },
-  pikk: { name: 'Täispikk kava', about: 'istudes · umbes 15 minutit', secs: 60, ids: SEATED.map(e => e.id) },
-  tasakaal: { name: 'Tasakaal seistes', about: 'seistes, toolist kinni hoides · umbes 10 minutit', secs: 50, ids: ['hingamine', 'olad', 'kael'].concat(STANDING.map(e => e.id), ['lodvestus']) }
+  pikk: { name: 'Täispikk kava', about: 'istudes · umbes 20 minutit', secs: 55, ids: SEATED.map(e => e.id) },
+  tasakaal: { name: 'Tasakaal seistes', about: 'seistes, toolist kinni hoides · umbes 10 minutit', secs: 45, ids: ['hingamine', 'olad', 'kael', 'tousmine', 'kaal', 'varbad', 'kulgjalg', 'polv-seistes', 'yhel-jalal', 'puu', 'lodvestus'] },
+  jooga: { name: 'Jooga', about: 'istudes ja seistes · umbes 13 minutit', secs: 50, ids: ['hingamine', 'pea-poore', 'olad', 'kotkakaed', 'oladvenitus', 'keeramine', 'puusad', 'ettepainutus', 'maesoon', 'kolmnurk', 'sodalane', 'keeramine-seistes', 'lodvestus'] }
 };
 // "Random" plan: a fresh mix each time, but always a safe shape —
 // breathing + one warm-up first, random middle (standing moves grouped together, optional),

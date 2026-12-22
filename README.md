@@ -18,6 +18,9 @@ The name used on the start and finish screens is set by `NAME` near the top of `
 - **🎄 Seasons**: 20–26 Dec "Häid jõule" with snow and a Santa hat on the trainer; 27 Dec – 6 Jan "Head uut aastat".
 - **🎵 Gentle music** during sessions: composed live on the device (kannel-like plucks over soft pads, D minor folk
   progression), so no licensing, no downloads, works offline. Ducks under the voice; 🎵 Muusika toggle on the session screen.
+- **29 exercises**: 19 seated (incl. neck turns, seated forward fold, figure-4 hip opener, eagle arms, towel shoulder
+  stretch, sit-to-stand) and 10 standing with chair support (balance moves plus mountain & forward fold, supported
+  triangle/side angle, warrior II, tree). Plans: short, full, balance, yoga, random.
 - Large buttons, adjustable text size, no login, no adverts, no data leaves the device.
 - **Narrated in Estonian**: a calm voice ("Külli", University of Tartu neural TTS, slightly slowed) speaks the cues during sessions,
   and every book page and the safety page has a **🔊 Kuula juhendit** (listen) button. Clips are stored in `audio/` and work offline.

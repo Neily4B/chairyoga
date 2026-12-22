@@ -88,7 +88,7 @@
   .figure { display: block; margin: 0 auto; width: 100%; max-width: 340px; height: auto; }
   .cue {
     text-align: center; font-size: 1.45rem; font-weight: 800; color: var(--blue-d);
-    min-height: 2.6em; display: flex; align-items: center; justify-content: center; padding: 0 8px;
+    min-height: 2.3em; display: flex; align-items: center; justify-content: center; padding: 0 8px;
   }
   .steps { padding-left: 1.4em; margin: .4em 0 1em; }
   .steps li { margin: .45em 0; padding-left: .2em; }
@@ -101,8 +101,9 @@
   .sess-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .sess-count { font-weight: 700; color: var(--muted); }
   .sess-title { text-align: center; font-size: 1.6rem; font-weight: 800; margin: 4px 0 0; line-height: 1.2; }
-  .sess-fig { max-width: 360px; max-height: 42vh; }
-  .timer { text-align: center; font-size: 3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin: 4px 0 10px; }
+  /* The trainer shrinks to fit so the Pause / Next buttons never drop below the screen. */
+  .sess-fig { max-width: 360px; max-height: min(42vh, calc(100vh - 480px)); max-height: min(42dvh, calc(100dvh - 480px)); min-height: 150px; }
+  .timer { text-align: center; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin: 4px 0 10px; }
   .bar { height: 14px; background: #e9e2d4; border-radius: 99px; overflow: hidden; }
   .bar > i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 99px; transition: width .25s linear; }
   .controls { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 10px; margin-top: 16px; }
@@ -132,7 +133,7 @@
   @media (min-width: 900px) and (orientation: landscape) {
     .wrap.wide { max-width: 1100px; }
     .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
-    .sess-fig { max-height: 55vh; }
+    .sess-fig { max-height: calc(100vh - 430px); max-height: calc(100dvh - 430px); }
   }
 </style>
 </head>
@@ -1167,7 +1168,7 @@ function renderSession() {
     $app.innerHTML = `
       <div class="sess-head"><span class="sess-count">Harjutus ${s.idx + 1} / ${n}</span><button class="back" data-act="quit">✕ Lõpeta</button></div>
       <div class="prep">
-        ${move ? `<div class="box warn" style="font-size:1.2rem;font-weight:700">${move === 'up' ? '🧍 ' : '🪑 '}${esc(PHRASES[move])}</div>` : ''}
+        ${move ? `<div class="box warn" style="font-size:1.15rem;font-weight:700;margin:6px 0">${move === 'up' ? '🧍 Tõuse püsti, hoia toolist kinni' : '🪑 Istu toolile tagasi'}</div>` : ''}
         <div class="label">${s.idx === 0 ? PHRASES.start : 'Järgmine harjutus:'}</div>
         <div class="sess-title">${e.title}</div>
         ${exFigure(e, 'figure sess-fig')}
@@ -1216,7 +1217,20 @@ function renderSession() {
     s.anim.setPaused(s.paused);
   }
   updateClock();
+  fitSessionFigure();
 }
+
+// Shrink the trainer drawing until the Pause / Next buttons fit on screen (any phone, tablet or rotation).
+function fitSessionFigure() {
+  const fig = $app.querySelector('.sess-fig'), ctr = $app.querySelector('.controls');
+  if (!session || !fig || !ctr) return;
+  window.scrollTo(0, 0);
+  fig.style.maxHeight = '';
+  const over = ctr.getBoundingClientRect().bottom - window.innerHeight + 12;
+  if (over > 0) fig.style.maxHeight = Math.max(110, fig.getBoundingClientRect().height - over) + 'px';
+}
+let fitTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSessionFigure, 150); });
 
 function finishSession() {
   const s = session;

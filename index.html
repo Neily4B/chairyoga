@@ -302,11 +302,13 @@ function hand(h, e, r) {
   }
   return out;
 }
+const SLEEVE_GREY = '#9aa3ad';
 function arm(s, e, h) {
   const w = C.build === 'm' ? 1.1 : C.build === 'soft' ? 1.08 : 1;
   let out = seg(s, e, 8.6 * w, 7 * w, C.skin) + seg(e, h, 6.8 * w, 5.2 * w, C.skin);
-  if (C.sleeve === 'long') out += seg(s, e, 10 * w, 8.6 * w, C.top) + seg(e, lerp2(e, h, .8), 8.6 * w, 7.2 * w, C.top);
-  else out += seg(s, lerp2(s, e, .36), 10.4 * w, 9 * w, C.top);
+  const sc = C.sleeveColor || SLEEVE_GREY;
+  if (C.sleeve === 'long') out += seg(s, e, 10 * w, 8.6 * w, sc) + seg(e, lerp2(e, h, .8), 8.6 * w, 7.2 * w, sc);
+  else out += seg(s, lerp2(s, e, .36), 10.4 * w, 9 * w, sc);
   return out;
 }
 function legStripe(a, b, side) {

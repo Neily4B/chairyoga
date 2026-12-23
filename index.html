@@ -172,7 +172,7 @@ applySize();
 /* Characters — all in Estonian flag colours (blue, black, white). Choose one on the "Vali treener" page. */
 const CHAIR_COLORS = { chairBack: '#e6cfb2', seat: '#d4b48f', chairLeg: '#b8946c', floor: '#e3d9c6' };
 // Line-art style: every part has a dark ink outline, colours are flat and soft, faces are left blank.
-const INK = '#2b2b2b', INK_W = 1.4, FACES = false;
+const INK = '#2b2b2b', INK_W = 1.4, FACES = true;
 const FACE = { lips: '#b0606a', eye: '#3b2a20', cheek: '#e88f86', face: true, sideTrim: false, hemTrim: false, glasses: false, beard: false, legStripe: false, buttons: false };
 const CHARACTERS = {
   maret: Object.assign({}, FACE, {
@@ -326,15 +326,18 @@ function hairBack(hx, hy) {
 }
 function hairFront(hx, hy) {
   const X = d => f1(hx + d), Y = d => f1(hy + d);
-  if (C.hairStyle === 'bob') return `<path d="M${X(-13.6)} ${Y(8)} C${X(-15.5)} ${Y(-15)} ${X(15.5)} ${Y(-15)} ${X(13.6)} ${Y(8)} L${X(11.2)} ${Y(8)} C${X(11.5)} ${Y(-2)} ${X(6)} ${Y(-8)} ${X(-3)} ${Y(-6.5)} C${X(-8)} ${Y(-5.5)} ${X(-11.2)} ${Y(-1)} ${X(-11.2)} ${Y(8)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/>`;
+  if (C.hairStyle === 'bob') return `<path d="M${X(-13.6)} ${Y(8)} C${X(-15.5)} ${Y(-15)} ${X(15.5)} ${Y(-15)} ${X(13.6)} ${Y(8)} L${X(11.2)} ${Y(8)} C${X(11.5)} ${Y(-2)} ${X(6)} ${Y(-8)} ${X(-3)} ${Y(-6.5)} C${X(-8)} ${Y(-5.5)} ${X(-11.2)} ${Y(-1)} ${X(-11.2)} ${Y(8)} Z" fill="${C.hair}"/>`;
   if (C.hairStyle === 'bun') return `<path d="M${X(-12)} ${Y(1)} C${X(-13.5)} ${Y(-16)} ${X(13.5)} ${Y(-16)} ${X(12)} ${Y(1)} C${X(10)} ${Y(-6)} ${X(5)} ${Y(-8)} ${X(0)} ${Y(-8)} C${X(-5)} ${Y(-8)} ${X(-10)} ${Y(-6)} ${X(-12)} ${Y(1)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/><path d="M${X(0)} ${Y(-13.5)} L${X(0)} ${Y(-8)}" stroke="${C.hairDark}" stroke-width=".9"/>`;
   if (C.hairStyle === 'short') return `<path d="M${X(-11.8)} ${Y(-1)} C${X(-12.8)} ${Y(-15.5)} ${X(12.8)} ${Y(-15.5)} ${X(11.8)} ${Y(-1)} C${X(10.5)} ${Y(-7)} ${X(5)} ${Y(-9.5)} ${X(0)} ${Y(-9.5)} C${X(-5)} ${Y(-9.5)} ${X(-10.5)} ${Y(-7)} ${X(-11.8)} ${Y(-1)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/>`;
   return '';
 }
-function faceSVG(hx, hy, eyesOpen) {
+function faceSVG(hx0, hy, eyesOpen, look) {
   if (!C.face) return '';
+  look = look || 0;
+  const bx = hx0 + look * 1.2;          // the beard follows the jaw, which barely moves when the head turns
+  let hx = hx0 + look * 3.6;            // eyes, nose and mouth move further, so the turn is visible
   if (!FACES) { // line-art style: blank face like a fitness illustration; only a beard is drawn
-    const X = d => f1(hx + d), Y = d => f1(hy + d);
+    const X = d => f1(bx + d), Y = d => f1(hy + d);
     return C.beard ? `<path d="M${X(-11.3)} ${Y(1)} C${X(-11.3)} ${Y(12)} ${X(-6)} ${Y(17.5)} ${X(0)} ${Y(17.5)} C${X(6)} ${Y(17.5)} ${X(11.3)} ${Y(12)} ${X(11.3)} ${Y(1)} C${X(9.5)} ${Y(6)} ${X(6)} ${Y(7.2)} ${X(0)} ${Y(7.2)} C${X(-6)} ${Y(7.2)} ${X(-9.5)} ${Y(6)} ${X(-11.3)} ${Y(1)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/>` : '';
   }
   const X = d => f1(hx + d), Y = d => f1(hy + d);
@@ -351,8 +354,9 @@ function faceSVG(hx, hy, eyesOpen) {
     <path d="M${X(.3)} ${Y(3)} q-1.3 3.4 .6 4" stroke="${C.skinShade}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
     <circle cx="${X(-6.5)}" cy="${Y(6.5)}" r="2.3" fill="${C.cheek}" opacity=".35"/><circle cx="${X(6.5)}" cy="${Y(6.5)}" r="2.3" fill="${C.cheek}" opacity=".35"/>
     ${smileLines}`;
-  if (C.beard) out += `<path d="M${X(-11.3)} ${Y(1)} C${X(-11.3)} ${Y(12)} ${X(-6)} ${Y(17.5)} ${X(0)} ${Y(17.5)} C${X(6)} ${Y(17.5)} ${X(11.3)} ${Y(12)} ${X(11.3)} ${Y(1)} C${X(9.5)} ${Y(6)} ${X(6)} ${Y(7.2)} ${X(0)} ${Y(7.2)} C${X(-6)} ${Y(7.2)} ${X(-9.5)} ${Y(6)} ${X(-11.3)} ${Y(1)} Z" fill="${C.hair}"/>
-    <path d="M${X(-5)} ${Y(8)} Q${X(0)} ${Y(6.3)} ${X(5)} ${Y(8)}" stroke="${C.hairDark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const X0 = X;
+  if (C.beard) { const X = d => f1(bx + d); out += `<path d="M${X(-11.3)} ${Y(1)} C${X(-11.3)} ${Y(12)} ${X(-6)} ${Y(17.5)} ${X(0)} ${Y(17.5)} C${X(6)} ${Y(17.5)} ${X(11.3)} ${Y(12)} ${X(11.3)} ${Y(1)} C${X(9.5)} ${Y(6)} ${X(6)} ${Y(7.2)} ${X(0)} ${Y(7.2)} C${X(-6)} ${Y(7.2)} ${X(-9.5)} ${Y(6)} ${X(-11.3)} ${Y(1)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/>
+    <path d="M${X0(-5)} ${Y(8)} Q${X0(0)} ${Y(6.3)} ${X0(5)} ${Y(8)}" stroke="${C.hairDark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`; }
   out += `<path d="M${X(-3.4)} ${Y(C.beard ? 10 : 9)} Q${X(0)} ${Y(C.beard ? 12 : 11.6)} ${X(3.4)} ${Y(C.beard ? 10 : 9)}" stroke="${C.lips}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
   if (C.glasses) out += `<g fill="rgba(255,255,255,.18)" stroke="#33404d" stroke-width="1.05"><circle cx="${X(-4.6)}" cy="${Y(1.4)}" r="3.5"/><circle cx="${X(4.6)}" cy="${Y(1.4)}" r="3.5"/></g>
     <path d="M${X(-1.1)} ${Y(1)} q1.1 -.9 2.2 0 M${X(-8.1)} ${Y(1)} L${X(-11.2)} ${Y(0)} M${X(8.1)} ${Y(1)} L${X(11.2)} ${Y(0)}" stroke="#33404d" stroke-width="1" fill="none"/>`;
@@ -410,7 +414,7 @@ function poseSVG(p) {
     <g transform="rotate(${ang} ${f1(hx)} ${f1(hy)})">
       ${hairBack(hx, hy)}
       <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${C.face ? 11.5 : 12}" ry="${C.face ? 14 : 13}" fill="${C.skin}" stroke="${INK}" stroke-width="${INK_W}"/>
-      ${faceSVG(hx + (p.look || 0) * 3.6, hy, p.eyes > 0.5)}
+      ${faceSVG(hx, hy, p.eyes > 0.5, p.look || 0)}
       ${hairFront(hx, hy)}
     </g>
     ${arm(p.sL, p.eL, p.hL)}${arm(p.sR, p.eR, p.hR)}

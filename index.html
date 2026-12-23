@@ -359,12 +359,6 @@ function faceSVG(hx, hy, eyesOpen) {
   return out;
 }
 
-function santaHat(hx, hy) {
-  const X = d => f1(hx + d), Y = d => f1(hy + d);
-  return `<path d="M${X(-12.5)} ${Y(-9)} C${X(-10)} ${Y(-25)} ${X(4)} ${Y(-29)} ${X(12)} ${Y(-23)} C${X(16)} ${Y(-20)} ${X(19)} ${Y(-16)} ${X(19)} ${Y(-12)} L${X(15.5)} ${Y(-13.5)} C${X(13)} ${Y(-18)} ${X(10)} ${Y(-18)} ${X(12)} ${Y(-9)} Z" fill="#c8102e"/>
-    <rect x="${X(-14)}" y="${Y(-12)}" width="28" height="6" rx="3" fill="#ffffff"/><circle cx="${X(18.8)}" cy="${Y(-11.5)}" r="3.3" fill="#ffffff"/>`;
-}
-
 function poseSVG(p) {
   const [hx, hy] = p.head;
   const ang = f1(Math.atan2(p.head[0] - p.neck[0], p.neck[1] - p.head[1]) * 180 / Math.PI);
@@ -418,7 +412,6 @@ function poseSVG(p) {
       <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${C.face ? 11.5 : 12}" ry="${C.face ? 14 : 13}" fill="${C.skin}" stroke="${INK}" stroke-width="${INK_W}"/>
       ${faceSVG(hx + (p.look || 0) * 3.6, hy, p.eyes > 0.5)}
       ${hairFront(hx, hy)}
-      ${SEASON === 'xmas' ? santaHat(hx, hy) : ''}
     </g>
     ${arm(p.sL, p.eL, p.hL)}${arm(p.sR, p.eR, p.hR)}
     ${hand(p.hL, p.eL, p.hr)}${hand(p.hR, p.eR, p.hr)}

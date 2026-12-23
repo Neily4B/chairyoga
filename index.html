@@ -1677,7 +1677,15 @@ window.addEventListener('hashchange', route);
 route();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // When the app is reopened from the home screen, look for an update.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // A new version has arrived: reload to show it, but never in the middle of a session.
+  let hadController = !!navigator.serviceWorker.controller, reloadWaiting = false;
+  const reloadWhenIdle = () => { if (!session) location.reload(); else reloadWaiting = true; };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) reloadWhenIdle(); hadController = true; });
+  window.addEventListener('hashchange', () => { if (reloadWaiting && !session) location.reload(); });
 }
 </script>
 </body>

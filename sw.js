@@ -1,10 +1,10 @@
 // Offline cache so the app (including the voice) works without internet once opened.
-const CACHE = 'toolijooga-v14';
+const CACHE = 'toolijooga-v15';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await c.addAll(FILES);
+    await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));  // bypass the browser's own cache
     try { const list = await (await fetch('audio/list.json')).json(); await c.addAll(list); } catch (err) {}
   })());
   self.skipWaiting();
@@ -23,7 +23,8 @@ self.addEventListener('fetch', e => {
   }
   // Everything else: network first (so updates arrive), cache when offline.
   e.respondWith(
-    fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
+    // Always ask GitHub whether there is a newer version (page loads must be rebuilt from the URL to allow this).
+    fetch(e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache' }) : new Request(e.request, { cache: 'no-cache' })).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
   );
 });

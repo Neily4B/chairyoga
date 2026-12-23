@@ -170,32 +170,34 @@ applySize();
 
 /* ---------- Figure drawing ---------- */
 /* Characters — all in Estonian flag colours (blue, black, white). Choose one on the "Vali treener" page. */
-const CHAIR_COLORS = { chairBack: '#dbb58e', seat: '#b98a5e', chairLeg: '#9c7148', floor: '#e3d9c6' };
+const CHAIR_COLORS = { chairBack: '#e6cfb2', seat: '#d4b48f', chairLeg: '#b8946c', floor: '#e3d9c6' };
+// Line-art style: every part has a dark ink outline, colours are flat and soft, faces are left blank.
+const INK = '#2b2b2b', INK_W = 1.4, FACES = false;
 const FACE = { lips: '#b0606a', eye: '#3b2a20', cheek: '#e88f86', face: true, sideTrim: false, hemTrim: false, glasses: false, beard: false, legStripe: false, buttons: false };
 const CHARACTERS = {
   maret: Object.assign({}, FACE, {
     name: 'Maret', desc: 'Hõbedaste juustega juhendaja', en: 'Silver-haired instructor, about 65, with glasses',
     skin: '#efc3a2', skinShade: '#d9a17f', hair: '#dcdee3', hairDark: '#b7bac2', brow: '#9b9ca4', hairStyle: 'bob', glasses: true,
-    top: '#0072ce', topLight: '#1a87e0', topDark: '#005aa6', trim: '#ffffff', sleeve: 'long', collar: 'round', hemTrim: true,
-    tights: '#1d2026', shoe: '#ffffff', sole: '#9aa3ad', stripe: '#0072ce', build: 'f'
+    top: '#8ab8ea', topLight: '#9cc4ef', topDark: '#7aaae0', trim: '#ffffff', sleeve: 'long', collar: 'round', hemTrim: true,
+    tights: '#6d727b', shoe: '#ffffff', sole: '#c9ced4', stripe: '#4f8fd6', build: 'f'
   }),
   aino: Object.assign({}, FACE, {
     name: 'Aino', desc: 'Soe ja rõõmus vanaema kampsunis', en: 'Warm, cheerful grandmother in a cardigan',
     skin: '#f1c9aa', skinShade: '#dca684', hair: '#c9cbd1', hairDark: '#a9acb4', brow: '#a3a3a9', hairStyle: 'bun', cheek: '#ec8a82',
-    top: '#1c5fae', topLight: '#2f74c4', topDark: '#174f91', trim: '#ffffff', sleeve: 'long', collar: 'blouse', buttons: true,
-    tights: '#2a2d33', shoe: '#2b2c30', sole: '#5a5d63', stripe: null, build: 'soft'
+    top: '#6f9fd8', topLight: '#80ace0', topDark: '#6292cc', trim: '#ffffff', sleeve: 'long', collar: 'blouse', buttons: true,
+    tights: '#5d6169', shoe: '#ffffff', sole: '#c9ced4', stripe: null, build: 'soft'
   }),
   toomas: Object.assign({}, FACE, {
     name: 'Toomas', desc: 'Habemega treener', en: 'Older male coach with a grey beard',
     skin: '#e3ad88', skinShade: '#cc9370', hair: '#b4b5b8', hairDark: '#8f9094', brow: '#7d7e82', hairStyle: 'short', beard: true, lips: '#8a4f4f',
-    top: '#0072ce', topLight: '#1a87e0', topDark: '#005aa6', trim: '#ffffff', sleeve: 'short', collar: 'polo', legStripe: true,
-    tights: '#1d2026', shoe: '#ffffff', sole: '#9aa3ad', stripe: '#0072ce', build: 'm'
+    top: '#8ab8ea', topLight: '#9cc4ef', topDark: '#7aaae0', trim: '#ffffff', sleeve: 'short', collar: 'polo', legStripe: true,
+    tights: '#6d727b', shoe: '#ffffff', sole: '#c9ced4', stripe: '#4f8fd6', build: 'm'
   }),
   lihtne: Object.assign({}, FACE, {
     name: 'Lihtne joonis', desc: 'Ilma näota – kõige selgem', en: 'Simple pictogram, no face – clearest to follow',
     face: false, skin: '#14365d', skinShade: '#14365d', hair: '#14365d', hairDark: '#14365d', hairStyle: 'none',
-    top: '#0072ce', topLight: '#0072ce', topDark: '#0072ce', trim: '#0072ce', sleeve: 'short', collar: 'none',
-    tights: '#1d2026', shoe: '#ffffff', sole: '#c4cad1', stripe: null, build: 'n'
+    top: '#8ab8ea', topLight: '#8ab8ea', topDark: '#8ab8ea', trim: '#8ab8ea', sleeve: 'short', collar: 'none', sleeveColor: '#8ab8ea',
+    tights: '#6d727b', shoe: '#ffffff', sole: '#c9ced4', stripe: null, build: 'n'
   })
 };
 let C, charId;
@@ -261,43 +263,43 @@ function lerpPose(a, b, t) {
 
 const CHAIR = `
   <line x1="20" y1="232" x2="180" y2="232" stroke="${C.floor}" stroke-width="3" stroke-linecap="round"/>
-  <rect x="60" y="64" width="80" height="90" rx="10" fill="${C.chairBack}"/>
-  <line x1="61" y1="158" x2="58" y2="230" stroke="${C.chairLeg}" stroke-width="7" stroke-linecap="round"/>
-  <line x1="139" y1="158" x2="142" y2="230" stroke="${C.chairLeg}" stroke-width="7" stroke-linecap="round"/>
-  <rect x="52" y="146" width="96" height="14" rx="6" fill="${C.seat}"/>`;
+  <rect x="60" y="64" width="80" height="90" rx="10" fill="${C.chairBack}" stroke="${INK}" stroke-width="1.3"/>
+  <line x1="61" y1="158" x2="58" y2="230" stroke="${C.chairLeg}" stroke-width="5.5" stroke-linecap="round" style="paint-order:stroke" filter="url(#tjInk)"/>
+  <line x1="139" y1="158" x2="142" y2="230" stroke="${C.chairLeg}" stroke-width="5.5" stroke-linecap="round" style="paint-order:stroke" filter="url(#tjInk)"/>
+  <rect x="52" y="146" width="96" height="14" rx="6" fill="${C.seat}" stroke="${INK}" stroke-width="1.3"/>`;
 
 const CHAIR_SIDE = `
   <line x1="10" y1="232" x2="190" y2="232" stroke="${C.floor}" stroke-width="3" stroke-linecap="round"/>
-  <rect x="22" y="106" width="56" height="70" rx="9" fill="${C.chairBack}"/>
-  <line x1="23" y1="180" x2="20" y2="230" stroke="${C.chairLeg}" stroke-width="7" stroke-linecap="round"/>
-  <line x1="77" y1="180" x2="80" y2="230" stroke="${C.chairLeg}" stroke-width="7" stroke-linecap="round"/>
-  <rect x="14" y="170" width="72" height="13" rx="6" fill="${C.seat}"/>`;
+  <rect x="22" y="106" width="56" height="70" rx="9" fill="${C.chairBack}" stroke="${INK}" stroke-width="1.3"/>
+  <line x1="23" y1="180" x2="20" y2="230" stroke="${C.chairLeg}" stroke-width="5.5" stroke-linecap="round" style="paint-order:stroke" filter="url(#tjInk)"/>
+  <line x1="77" y1="180" x2="80" y2="230" stroke="${C.chairLeg}" stroke-width="5.5" stroke-linecap="round" style="paint-order:stroke" filter="url(#tjInk)"/>
+  <rect x="14" y="170" width="72" height="13" rx="6" fill="${C.seat}" stroke="${INK}" stroke-width="1.3"/>`;
 
 /* Small vector helpers for the figure. */
 const f1 = n => Math.round(n * 10) / 10;
 const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const pt = a => `${f1(a[0])},${f1(a[1])}`;
 // A limb segment that tapers from width wa at a to wb at b, with rounded ends.
-function seg(a, b, wa, wb, fill) {
+function seg(a, b, wa, wb, fill, sw) {
   const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, n = [-dy / L, dx / L];
   const q = (c, w, s) => [c[0] + n[0] * w / 2 * s, c[1] + n[1] * w / 2 * s];
-  return `<polygon points="${pt(q(a, wa, 1))} ${pt(q(b, wb, 1))} ${pt(q(b, wb, -1))} ${pt(q(a, wa, -1))}" fill="${fill}"/>` +
-    `<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${f1(wa / 2)}" fill="${fill}"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(wb / 2)}" fill="${fill}"/>`;
+  const ra = f1(wa / 2), rb = f1(wb / 2);
+  return `<path d="M${pt(q(a, wa, 1))} L${pt(q(b, wb, 1))} A${rb} ${rb} 0 0 0 ${pt(q(b, wb, -1))} L${pt(q(a, wa, -1))} A${ra} ${ra} 0 0 0 ${pt(q(a, wa, 1))} Z" fill="${fill}" stroke="${INK}" stroke-width="${sw || INK_W}" stroke-linejoin="round"/>`;
 }
 function shoe(a, t) {
   const d = [t[0] - a[0], t[1] - a[1]];
   const toe = [t[0] + d[0] * 0.15, t[1] + d[1] * 0.15];
   return seg([a[0], a[1] + 2.5], [toe[0], toe[1] + 2.5], 8, 7.5, C.sole) +
     seg(a, toe, 8.5, 8, C.shoe) +
-    (C.stripe ? seg(lerp2(a, toe, .2), lerp2(a, toe, .75), 1.8, 1.8, C.stripe) : '');
+    (C.stripe ? seg(lerp2(a, toe, .2), lerp2(a, toe, .75), 1.8, 1.8, C.stripe, .01) : '');
 }
 function hand(h, e, r) {
-  let out = `<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(Math.min(r, 8.5) * 0.72)}" fill="${C.skin}"/>`;
+  let out = `<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(Math.min(r, 8.5) * 0.72)}" fill="${C.skin}" stroke="${INK}" stroke-width="${INK_W}"/>`;
   if (r > 8.5) { // open hand: fingers spread away from the forearm
     const base = Math.atan2(h[1] - e[1], h[0] - e[0]);
     for (const k of [-0.9, -0.45, 0, 0.45, 0.9]) {
       const ang = base + k, f0 = [h[0] + Math.cos(ang) * 4, h[1] + Math.sin(ang) * 4], ft = [h[0] + Math.cos(ang) * 9, h[1] + Math.sin(ang) * 9];
-      out += seg(f0, ft, 2.6, 2, C.skin);
+      out += seg(f0, ft, 2.6, 2, C.skin, .8);
     }
   }
   return out;
@@ -318,19 +320,23 @@ function legStripe(a, b, side) {
 }
 
 function hairBack(hx, hy) {
-  if (C.hairStyle === 'bob') return `<ellipse cx="${f1(hx)}" cy="${f1(hy + 1.5)}" rx="14.2" ry="15.5" fill="${C.hairDark}"/>`;
-  if (C.hairStyle === 'bun') return `<circle cx="${f1(hx)}" cy="${f1(hy - 15.5)}" r="7" fill="${C.hair}"/><path d="M${f1(hx - 5)} ${f1(hy - 16)} q5 -4 10 0" stroke="${C.hairDark}" stroke-width="1" fill="none"/>`;
+  if (C.hairStyle === 'bob') return `<ellipse cx="${f1(hx)}" cy="${f1(hy + 1.5)}" rx="14.2" ry="15.5" fill="${C.hairDark}" stroke="${INK}" stroke-width="1.1"/>`;
+  if (C.hairStyle === 'bun') return `<circle cx="${f1(hx)}" cy="${f1(hy - 15.5)}" r="7" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/><path d="M${f1(hx - 5)} ${f1(hy - 16)} q5 -4 10 0" stroke="${C.hairDark}" stroke-width="1" fill="none"/>`;
   return '';
 }
 function hairFront(hx, hy) {
   const X = d => f1(hx + d), Y = d => f1(hy + d);
-  if (C.hairStyle === 'bob') return `<path d="M${X(-13.6)} ${Y(8)} C${X(-15.5)} ${Y(-15)} ${X(15.5)} ${Y(-15)} ${X(13.6)} ${Y(8)} L${X(11.2)} ${Y(8)} C${X(11.5)} ${Y(-2)} ${X(6)} ${Y(-8)} ${X(-3)} ${Y(-6.5)} C${X(-8)} ${Y(-5.5)} ${X(-11.2)} ${Y(-1)} ${X(-11.2)} ${Y(8)} Z" fill="${C.hair}"/>`;
-  if (C.hairStyle === 'bun') return `<path d="M${X(-12)} ${Y(1)} C${X(-13.5)} ${Y(-16)} ${X(13.5)} ${Y(-16)} ${X(12)} ${Y(1)} C${X(10)} ${Y(-6)} ${X(5)} ${Y(-8)} ${X(0)} ${Y(-8)} C${X(-5)} ${Y(-8)} ${X(-10)} ${Y(-6)} ${X(-12)} ${Y(1)} Z" fill="${C.hair}"/><path d="M${X(0)} ${Y(-13.5)} L${X(0)} ${Y(-8)}" stroke="${C.hairDark}" stroke-width=".9"/>`;
-  if (C.hairStyle === 'short') return `<path d="M${X(-11.8)} ${Y(-1)} C${X(-12.8)} ${Y(-15.5)} ${X(12.8)} ${Y(-15.5)} ${X(11.8)} ${Y(-1)} C${X(10.5)} ${Y(-7)} ${X(5)} ${Y(-9.5)} ${X(0)} ${Y(-9.5)} C${X(-5)} ${Y(-9.5)} ${X(-10.5)} ${Y(-7)} ${X(-11.8)} ${Y(-1)} Z" fill="${C.hair}"/>`;
+  if (C.hairStyle === 'bob') return `<path d="M${X(-13.6)} ${Y(8)} C${X(-15.5)} ${Y(-15)} ${X(15.5)} ${Y(-15)} ${X(13.6)} ${Y(8)} L${X(11.2)} ${Y(8)} C${X(11.5)} ${Y(-2)} ${X(6)} ${Y(-8)} ${X(-3)} ${Y(-6.5)} C${X(-8)} ${Y(-5.5)} ${X(-11.2)} ${Y(-1)} ${X(-11.2)} ${Y(8)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/>`;
+  if (C.hairStyle === 'bun') return `<path d="M${X(-12)} ${Y(1)} C${X(-13.5)} ${Y(-16)} ${X(13.5)} ${Y(-16)} ${X(12)} ${Y(1)} C${X(10)} ${Y(-6)} ${X(5)} ${Y(-8)} ${X(0)} ${Y(-8)} C${X(-5)} ${Y(-8)} ${X(-10)} ${Y(-6)} ${X(-12)} ${Y(1)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/><path d="M${X(0)} ${Y(-13.5)} L${X(0)} ${Y(-8)}" stroke="${C.hairDark}" stroke-width=".9"/>`;
+  if (C.hairStyle === 'short') return `<path d="M${X(-11.8)} ${Y(-1)} C${X(-12.8)} ${Y(-15.5)} ${X(12.8)} ${Y(-15.5)} ${X(11.8)} ${Y(-1)} C${X(10.5)} ${Y(-7)} ${X(5)} ${Y(-9.5)} ${X(0)} ${Y(-9.5)} C${X(-5)} ${Y(-9.5)} ${X(-10.5)} ${Y(-7)} ${X(-11.8)} ${Y(-1)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/>`;
   return '';
 }
 function faceSVG(hx, hy, eyesOpen) {
   if (!C.face) return '';
+  if (!FACES) { // line-art style: blank face like a fitness illustration; only a beard is drawn
+    const X = d => f1(hx + d), Y = d => f1(hy + d);
+    return C.beard ? `<path d="M${X(-11.3)} ${Y(1)} C${X(-11.3)} ${Y(12)} ${X(-6)} ${Y(17.5)} ${X(0)} ${Y(17.5)} C${X(6)} ${Y(17.5)} ${X(11.3)} ${Y(12)} ${X(11.3)} ${Y(1)} C${X(9.5)} ${Y(6)} ${X(6)} ${Y(7.2)} ${X(0)} ${Y(7.2)} C${X(-6)} ${Y(7.2)} ${X(-9.5)} ${Y(6)} ${X(-11.3)} ${Y(1)} Z" fill="${C.hair}" stroke="${INK}" stroke-width="1.1"/>` : '';
+  }
   const X = d => f1(hx + d), Y = d => f1(hy + d);
   const browW = C.build === 'm' ? 1.7 : 1.2;
   const eyes = eyesOpen
@@ -374,11 +380,12 @@ function poseSVG(p) {
   const hemL = side(p.sL, hipL, .9, .06), hemR = side(p.sR, hipR, .9, .06);
   const neckL = lerp2(p.sL, p.sR, .34), neckR = lerp2(p.sL, p.sR, .66), neckDip = [mid(0)[0], mid(0)[1] + 6];
 
+  const inked = (d, fill, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + INK_W * 2}" stroke-linejoin="round"/><path d="${d}" fill="${fill}" stroke="${fill.startsWith('url') ? C.top : fill}" stroke-width="${w}" stroke-linejoin="round"/>`;
   const legs = p.stand > 0.5
-    ? `<path d="M${pt(hipL)} L${pt(hipR)} L${pt([hipR[0] - 1, hipR[1] + 12])} L${pt([hipL[0] + 1, hipL[1] + 12])} Z" fill="${C.tights}" stroke="${C.tights}" stroke-width="4" stroke-linejoin="round"/>` +
+    ? inked(`M${pt(hipL)} L${pt(hipR)} L${pt([hipR[0] - 1, hipR[1] + 12])} L${pt([hipL[0] + 1, hipL[1] + 12])} Z`, C.tights, 4) +
       seg([p.hipL[0], p.hipL[1] + 6], p.kL, 13, 10, C.tights) + seg([p.hipR[0], p.hipR[1] + 6], p.kR, 13, 10, C.tights) +
       legStripe([p.hipL[0] - 2, p.hipL[1] + 6], p.kL, -1) + legStripe([p.hipR[0] + 2, p.hipR[1] + 6], p.kR, 1)
-    : `<path d="M${pt(hipL)} L${pt(hipR)} L${pt(p.kR)} L${pt(p.kL)} Z" fill="${C.tights}" stroke="${C.tights}" stroke-width="11" stroke-linejoin="round"/>`;
+    : inked(`M${pt(hipL)} L${pt(hipR)} L${pt(p.kR)} L${pt(p.kL)} Z`, C.tights, 11);
 
   let collar = '';
   if (C.collar === 'round') collar = `<path d="M${pt(neckL)} Q${pt(neckDip)} ${pt(neckR)} Z" fill="${C.skin}"/><path d="M${pt(neckL)} Q${pt(neckDip)} ${pt(neckR)}" stroke="${C.trim}" stroke-width="1.6" fill="none"/>`;
@@ -404,13 +411,11 @@ function poseSVG(p) {
     ${seg(p.kL, p.aL, 10.5, 7, C.tights)}${seg(p.kR, p.aR, 10.5, 7, C.tights)}${legStripe(p.kL, p.aL, -1)}${legStripe(p.kR, p.aR, 1)}
     ${shoe(p.aL, p.tL)}${shoe(p.aR, p.tR)}
     ${seg(p.neck, lerp2(p.neck, p.head, .75), C.build === 'm' ? 9 : 7.6, C.build === 'm' ? 8.4 : 7, C.skin)}
-    <path d="M${pt(shTopL)} L${pt(shL)} L${pt(chestL)} L${pt(waistL)} L${pt(hipL)} L${pt(hipR)} L${pt(waistR)} L${pt(chestR)} L${pt(shR)} L${pt(shTopR)} Z"
-      fill="url(#tjTop-${charId})" stroke="${C.top}" stroke-width="7" stroke-linejoin="round"/>
+    ${inked(`M${pt(shTopL)} L${pt(shL)} L${pt(chestL)} L${pt(waistL)} L${pt(hipL)} L${pt(hipR)} L${pt(waistR)} L${pt(chestR)} L${pt(shR)} L${pt(shTopR)} Z`, `url(#tjTop-${charId})`, 7)}
     ${collar}${trimLines}
     <g transform="rotate(${ang} ${f1(hx)} ${f1(hy)})">
       ${hairBack(hx, hy)}
-      ${C.face ? `<ellipse cx="${f1(hx - 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/><ellipse cx="${f1(hx + 11.4)}" cy="${f1(hy + 1.5)}" rx="2.2" ry="3.4" fill="${C.skinShade}"/>` : ''}
-      <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${C.face ? 11.5 : 12}" ry="${C.face ? 14 : 13}" fill="${C.skin}"/>
+      <ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${C.face ? 11.5 : 12}" ry="${C.face ? 14 : 13}" fill="${C.skin}" stroke="${INK}" stroke-width="${INK_W}"/>
       ${faceSVG(hx + (p.look || 0) * 3.6, hy, p.eyes > 0.5)}
       ${hairFront(hx, hy)}
       ${SEASON === 'xmas' ? santaHat(hx, hy) : ''}
@@ -420,11 +425,47 @@ function poseSVG(p) {
   </g>`;
 }
 
-function figureSVG(pose, cls, label, base) {
+function figureSVG(pose, cls, label, base, extra) {
   base = base || BASE;
-  return `<svg class="${cls || 'figure'}" viewBox="0 0 200 240" role="img" aria-label="${label || 'Joonis'}"><defs><linearGradient id="tjTop-${charId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.topLight}"/><stop offset="1" stop-color="${C.topDark}"/></linearGradient></defs>${base.stand ? CHAIR_SIDE : CHAIR}<g class="fig">${poseSVG(P(pose, base))}</g></svg>`;
+  const q = P(pose, base), fx = (q.aL[0] + q.aR[0]) / 2;
+  const shadow = `<ellipse cx="${f1(base.stand ? fx : 100)}" cy="231" rx="${base.stand ? 34 : 62}" ry="5.5" fill="#000" opacity=".08"/>`;
+  return `<svg class="${cls || 'figure'}" viewBox="0 0 200 240" role="img" aria-label="${label || 'Joonis'}"><defs><linearGradient id="tjTop-${charId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.topLight}"/><stop offset="1" stop-color="${C.topDark}"/></linearGradient>
+    <filter id="tjInk" x="-20%" y="-5%" width="140%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${shadow}${base.stand ? CHAIR_SIDE : CHAIR}<g class="fig">${poseSVG(q)}</g>${extra || ''}</svg>`;
 }
-const exFigure = (e, cls) => figureSVG(e.frames[0].p, cls, e.title, baseOf(e));
+// Red curved arrow showing the main movement of an exercise (like a printed exercise sheet).
+// The frame where one body part has moved furthest from the resting position.
+function peakMove(e) {
+  const base = baseOf(e), rest = P({}, base);
+  let best = null;
+  for (const f of e.frames) {
+    const q = P(f.p, base);
+    for (const k of ['hL', 'hR', 'head', 'kL', 'kR', 'aL', 'aR', 'tL', 'tR']) {
+      const d = Math.hypot(q[k][0] - rest[k][0], q[k][1] - rest[k][1]);
+      if (!best || d > best.d + 0.5) best = { d, a: rest[k], b: q[k], pose: f.p };
+    }
+  }
+  return best;
+}
+function motionArrow(e) {
+  const base = baseOf(e), best = peakMove(e);
+  if (!best || best.d < 14) return '';
+  const [a, b] = [best.a, best.b], L = best.d, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+  let nrm = [-u[1], u[0]];
+  const cx = base.stand ? 130 : 100, mid = lerp2(a, b, .5);
+  if ((mid[0] - cx) * nrm[0] + (mid[1] - 120) * nrm[1] < 0) nrm = [-nrm[0], -nrm[1]];   // bulge away from the body
+  const off = 10, A = [a[0] + nrm[0] * off + u[0] * 4, a[1] + nrm[1] * off + u[1] * 4], B = [b[0] + nrm[0] * off - u[0] * 7, b[1] + nrm[1] * off - u[1] * 7];
+  const ctl = [mid[0] + nrm[0] * (off + Math.max(10, L * .35)), mid[1] + nrm[1] * (off + Math.max(10, L * .35))];
+  const t = [B[0] - ctl[0], B[1] - ctl[1]], tl = Math.hypot(t[0], t[1]) || 1, tu = [t[0] / tl, t[1] / tl], tn = [-tu[1], tu[0]];
+  const tip = [B[0] + tu[0] * 8, B[1] + tu[1] * 8], h1 = [B[0] + tn[0] * 6, B[1] + tn[1] * 6], h2 = [B[0] - tn[0] * 6, B[1] - tn[1] * 6];
+  const d = `M${pt(A)} Q${pt(ctl)} ${pt(B)}`;
+  return `<g class="arrow"><path d="${d}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M${pt(tip)} L${pt(h1)} L${pt(h2)} Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="#d7261e" stroke-width="4.5" stroke-linecap="round"/><path d="M${pt(tip)} L${pt(h1)} L${pt(h2)} Z" fill="#d7261e"/></g>`;
+}
+// Still pictures (with arrow) show the main movement; animated ones start from the first frame.
+const exFigure = (e, cls, arrow) => arrow
+  ? figureSVG((peakMove(e) || { pose: e.frames[0].p }).pose, cls, e.title, baseOf(e), motionArrow(e))
+  : figureSVG(e.frames[0].p, cls, e.title, baseOf(e));
 
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
@@ -1404,7 +1445,7 @@ function bookView() {
 function bookCard(e) {
   return `
     <button class="card" data-go="#/raamat/${e.id}">
-      ${exFigure(e, '')}
+      ${exFigure(e, '', true)}
       <span><span class="num">${EX.indexOf(e) + 1}.</span> <span class="t">${e.title}</span><br><span class="s">${e.sub}</span></span>
     </button>`;
 }
@@ -1513,7 +1554,7 @@ function renderSession() {
         ${move ? `<div class="box warn" style="font-size:1.15rem;font-weight:700;margin:6px 0">${move === 'up' ? '🧍 Tõuse püsti, hoia toolist kinni' : '🪑 Istu toolile tagasi'}</div>` : ''}
         <div class="label">${s.idx === 0 ? PHRASES.start : 'Järgmine harjutus:'}</div>
         <div class="sess-title">${e.title}</div>
-        ${exFigure(e, 'figure sess-fig')}
+        ${exFigure(e, 'figure sess-fig', true)}
         <div class="timer" id="timer"></div>
         <div class="bar"><i id="bar"></i></div>
       </div>

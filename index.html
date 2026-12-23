@@ -201,8 +201,8 @@ const CHARACTERS = {
   })
 };
 let C, charId;
-function setCharacter(id) { charId = CHARACTERS[id] ? id : 'maret'; C = Object.assign({}, CHAIR_COLORS, CHARACTERS[charId]); }
-setCharacter(store.get('tj_char', 'maret'));
+function setCharacter(id) { charId = CHARACTERS[id] ? id : 'toomas'; C = Object.assign({}, CHAIR_COLORS, CHARACTERS[charId]); }
+setCharacter(store.get('tj_char', 'toomas'));
 function withCharacter(id, fn) { const keep = charId; setCharacter(id); try { return fn(); } finally { setCharacter(keep); } }
 
 const BASE = {
@@ -1044,7 +1044,7 @@ const sound = {
 
 /* ---------- Gentle music: composed live on the device (no recordings, no licences, works offline) ----------
    Kannel-like plucked melody over soft pads, calm folk progression in D minor (Dm – F – C – Am).
-   Never repeats exactly, and drops quietly under the voice whenever Külli (or the family) speaks. */
+   Never repeats exactly, and drops quietly under the voice whenever Albert (or the family) speaks. */
 const music = {
   on: () => store.get('tj_music', true),
   playing: false, timer: 0, out: null, next: 0, step: 0, last: 64,
@@ -1313,8 +1313,8 @@ async function familyView() {
   $app.innerHTML = `
     <div class="topbar"><button class="back" data-go="#/">◀ Tagasi</button></div>
     <h1>🎙 Pere hääl</h1>
-    <p>Salvesta juhised oma häälega – siis kuuleb Ingrid harjutuste ajal sinu häält. Lauseid, mida pole salvestatud, loeb ette Külli.</p>
-    <p class="muted en">Family voice: record the prompts in your own voice. Tap 🎙, read the sentence, tap ⏹. Anything not recorded is read by the built-in voice (Külli). Recordings stay on this device.</p>
+    <p>Salvesta juhised oma häälega – siis kuuleb Ingrid harjutuste ajal sinu häält. Lauseid, mida pole salvestatud, loeb ette Albert.</p>
+    <p class="muted en">Family voice: record the prompts in your own voice. Tap 🎙, read the sentence, tap ⏹. Anything not recorded is read by the built-in voice (Albert). Recordings stay on this device.</p>
     <h2>💌 Tervitused ${NAME}ile</h2>
     <p>Salvesta lühike tervitus – üks neist mängib pärast harjutusi. Näiteks: „Tubli, ema! Oleme sinu üle uhked.“</p>
     <p class="muted en">Messages for ${NAME}: record up to ${MSG_SLOTS} short messages. One plays at random when she finishes a session. Grandchildren especially welcome!</p>

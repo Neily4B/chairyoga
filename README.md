@@ -18,7 +18,9 @@ The name used on the start and finish screens is set by `NAME` near the top of `
 - **🎄 Seasons**: 20–26 Dec "Häid jõule" with snow; 27 Dec – 6 Jan "Head uut aastat".
 - **🎵 Gentle music** during sessions: composed live on the device (kannel-like plucks over soft pads, D minor folk
   progression), so no licensing, no downloads, works offline. Ducks under the voice; 🎵 Muusika toggle on the session screen.
-- **29 exercises**: 19 seated (incl. neck turns, seated forward fold, figure-4 hip opener, eagle arms, towel shoulder
+- **Kodutreening** (home workout) plan: 16 everyday senior exercises picked from Healthline's senior-workout guide and
+  The Healthy's at-home senior exercises, adapted for a chair (no floor work, no walking with weights).
+- **37 exercises** (was 29): 19 seated (incl. neck turns, seated forward fold, figure-4 hip opener, eagle arms, towel shoulder
   stretch, sit-to-stand) and 10 standing with chair support (balance moves plus mountain & forward fold, supported
   triangle/side angle, warrior II, tree). Plans: short, full, balance, yoga, random.
 - Large buttons, adjustable text size, no login, no adverts, no data leaves the device.

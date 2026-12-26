@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="Toomas, treener">
+  <!-- Pen-and-ink portrait of Toomas, the default trainer. Original artwork for Toolijooga. -->
+  <defs>
+    <linearGradient id="tShirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3c8ef"/><stop offset="1" stop-color="#7aaae0"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="#2b2b2b" stroke-linecap="round" stroke-linejoin="round">
+    <!-- floor shadow -->
+    <ellipse cx="150" cy="383" rx="110" ry="9" fill="#000" fill-opacity=".07" stroke="none"/>
+
+    <!-- chair back and seat -->
+    <path d="M78 120 Q78 98 100 98 L200 98 Q222 98 222 120 L222 250 L78 250 Z" fill="#e8d2b4" stroke-width="2"/>
+    <path d="M92 116 L92 240 M208 116 L208 240" stroke="#c9a77f" stroke-width="1.2"/>
+    <path d="M60 252 Q60 242 72 242 L228 242 Q240 242 240 252 L240 262 Q240 270 230 270 L70 270 Q60 270 60 262 Z" fill="#d6b48c" stroke-width="2"/>
+    <path d="M70 270 L64 380 M230 270 L236 380 M84 270 L82 330 M216 270 L218 330" stroke-width="5.5" stroke="#2b2b2b"/>
+    <path d="M70 270 L64 380 M230 270 L236 380 M84 270 L82 330 M216 270 L218 330" stroke-width="3" stroke="#b8946c"/>
+
+    <!-- trousers: thighs come towards us, shins down -->
+    <path d="M104 236 Q98 262 104 286 L110 300 Q118 306 134 302 L146 296 Q152 276 148 244 Z" fill="#6d727b" stroke-width="2"/>
+    <path d="M196 236 Q202 262 196 286 L190 300 Q182 306 166 302 L154 296 Q148 276 152 244 Z" fill="#6d727b" stroke-width="2"/>
+    <path d="M110 300 Q104 330 108 360 L136 360 Q140 330 134 302" fill="#6d727b" stroke-width="2"/>
+    <path d="M190 300 Q196 330 192 360 L164 360 Q160 330 166 302" fill="#6d727b" stroke-width="2"/>
+    <!-- fabric folds -->
+    <path d="M114 262 q10 6 22 2 M118 278 q8 4 18 0 M186 262 q-10 6 -22 2 M182 278 q-8 4 -18 0 M118 318 q6 3 12 0 M182 318 q-6 3 -12 0 M150 246 L150 292" stroke-width="1.1"/>
+
+    <!-- trainers -->
+    <path d="M104 358 Q100 372 106 376 L140 378 Q146 376 144 368 Q140 360 136 358 Z" fill="#fff" stroke-width="2"/>
+    <path d="M196 358 Q200 372 194 376 L160 378 Q154 376 156 368 Q160 360 164 358 Z" fill="#fff" stroke-width="2"/>
+    <path d="M104 372 L144 373 M196 372 L156 373" stroke-width="1.4"/>
+    <path d="M114 364 l18 0 M186 364 l-18 0" stroke="#4f8fd6" stroke-width="2.2"/>
+
+    <!-- torso: T-shirt -->
+    <path d="M150 128 C126 128 108 132 98 142 C90 168 96 206 100 240 Q150 250 200 240 C204 206 210 168 202 142 C192 132 174 128 150 128 Z" fill="url(#tShirt)" stroke-width="2.2"/>
+    <!-- shirt folds and seams -->
+    <path d="M112 176 q8 10 6 26 M190 180 q-6 12 -4 26 M128 228 q22 6 44 0 M138 210 q8 3 16 1" stroke-width="1.1"/>
+    <path d="M136 131 Q150 144 164 131" stroke-width="1.8" fill="#e3ad88"/>
+    <path d="M134 131 Q150 148 166 131" stroke="#fff" stroke-width="2.4"/>
+
+    <!-- hero badge: gold shield, red star -->
+    <path d="M136 166 Q150 161 164 166 L164 179 Q164 192 150 198 Q136 192 136 179 Z" fill="#ffc933" stroke-width="1.8"/>
+    <path d="M150 168 L153.6 176.2 L162.4 176.8 L155.6 182.4 L157.8 191 L150 186.2 L142.2 191 L144.4 182.4 L137.6 176.8 L146.4 176.2 Z" fill="#d7261e" stroke-width="1"/>
+
+    <!-- left arm (viewer's left): resting on the thigh -->
+    <path d="M101 141 C88 144 80 158 81 175 L97 178 C98 166 102 156 109 149 Z" fill="#9aa3ad" stroke-width="2"/>
+    <path d="M84 170 C80 196 86 216 98 234 L108 230 C100 212 96 194 92 172 Z" fill="#e3ad88" stroke-width="2"/>
+    <path d="M88 188 q3 10 8 18" stroke-width="1"/>
+    <!-- left hand on knee -->
+    <path d="M98 232 C102 246 116 254 128 252 C134 250 134 244 128 242 C122 240 114 236 108 228 Z" fill="#e3ad88" stroke-width="2"/>
+    <path d="M114 246 q6 2 12 1 M112 241 q7 2 14 1" stroke-width="1"/>
+
+    <!-- right arm (viewer's right): raised, waving -->
+    <path d="M199 141 C212 143 222 151 225 163 L211 172 C208 162 202 155 194 151 Z" fill="#9aa3ad" stroke-width="2"/>
+    <path d="M222 162 C232 152 240 138 244 120 L234 116 C230 132 222 146 212 156 Z" fill="#e3ad88" stroke-width="2"/>
+    <path d="M236 134 q-4 8 -10 14" stroke-width="1"/>
+    <!-- open hand -->
+    <path d="M234 116 C230 108 230 98 232 90 C233 86 237 86 238 90 L239 100 L240 84 C240 79 245 79 246 84 L246 99 L249 85 C250 80 255 81 255 86 L252 101 L257 91 C259 87 264 88 263 93 L256 110 C253 118 248 122 242 121 Z" fill="#e3ad88" stroke-width="1.8"/>
+    <path d="M232 104 C228 102 224 106 226 110 L234 116" fill="#e3ad88" stroke-width="1.8"/>
+
+    <!-- neck -->
+    <path d="M138 112 L136 132 Q150 140 164 132 L162 112" fill="#e3ad88" stroke-width="2"/>
+    <path d="M142 124 q8 4 16 0" stroke-width="1"/>
+
+    <!-- head -->
+    <path d="M122 66 C122 40 136 30 150 30 C164 30 178 40 178 66 C178 86 172 104 160 114 Q150 120 140 114 C128 104 122 86 122 66 Z" fill="#e8b48f" stroke-width="2.2"/>
+    <!-- ears -->
+    <path d="M123 68 C114 64 112 80 120 86 Q123 88 125 86" fill="#e3ad88" stroke-width="1.8"/>
+    <path d="M177 68 C186 64 188 80 180 86 Q177 88 175 86" fill="#e3ad88" stroke-width="1.8"/>
+    <path d="M119 72 q3 4 2 9 M181 72 q-3 4 -2 9" stroke-width="1"/>
+    <!-- short grey hair with strands -->
+    <path d="M121 66 C118 40 132 24 150 24 C170 24 184 38 179 66 C176 54 170 46 160 44 C150 48 138 46 130 50 C125 54 123 60 121 66 Z" fill="#c9cbcf" stroke-width="2"/>
+    <path d="M132 34 q6 6 4 14 M144 28 q4 8 2 16 M156 28 q2 8 0 16 M168 34 q-2 8 -4 12 M126 46 q4 4 4 10 M174 46 q-2 4 -2 10" stroke-width="1"/>
+    <!-- brows, eyes, crow's feet -->
+    <path d="M131 62 Q137 58 144 61 M156 61 Q163 58 169 62" stroke-width="2.4" stroke="#7d7e82"/>
+    <path d="M133 69 Q138 66 143 69 M157 69 Q162 66 167 69" stroke-width="1.6"/>
+    <circle cx="138" cy="70" r="2.1" fill="#2b2b2b" stroke="none"/><circle cx="162" cy="70" r="2.1" fill="#2b2b2b" stroke="none"/>
+    <path d="M127 68 l-4 -2 M127 71 l-4 1 M173 68 l4 -2 M173 71 l4 1 M134 75 q4 2 8 0 M158 75 q4 2 8 0" stroke-width=".9"/>
+    <!-- nose -->
+    <path d="M150 70 Q148 80 145 86 Q148 90 152 89 Q156 90 157 87" stroke-width="1.6"/>
+    <!-- beard and moustache -->
+    <path d="M124 82 C124 100 134 120 150 122 C166 120 176 100 176 82 C172 92 166 96 160 96 Q150 92 140 96 C134 96 128 92 124 82 Z" fill="#b8b9bd" stroke-width="2"/>
+    <path d="M138 94 Q144 90 150 92 Q156 90 162 94 Q156 98 150 96 Q144 98 138 94 Z" fill="#9c9da2" stroke-width="1.4"/>
+    <path d="M143 102 Q150 106 157 102" stroke="#8a4f4f" stroke-width="2.2"/>
+    <path d="M130 100 l3 6 M136 108 l2 5 M146 112 l1 5 M154 112 l-1 5 M164 108 l-2 5 M170 100 l-3 6 M128 92 l2 5 M172 92 l-2 5" stroke-width=".9"/>
+    <!-- forehead lines -->
+    <path d="M138 52 q12 -3 24 0 M141 56 q9 -2 18 0" stroke-width=".9"/>
+  </g>
+</svg>

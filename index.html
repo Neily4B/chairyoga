@@ -112,6 +112,8 @@
   .prep { text-align: center; }
   .prep .label { font-size: 1.3rem; color: var(--muted); font-weight: 700; margin-top: 8px; }
   .done { text-align: center; padding-top: 20px; }
+  h1, h2, .sess-title, .card .t { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  .hero .portrait { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
   .garden-box { padding: 10px 12px 12px; }
   .garden { width: 100%; height: auto; display: block; margin: 0 auto 6px; max-width: 520px; }
   .garden .grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 1.8s ease-out both .4s; }
@@ -214,7 +216,7 @@ const BASE = {
   kL: [85, 160], kR: [115, 160],
   aL: [85, 212], aR: [115, 212],
   tL: [79, 219], tR: [121, 219],
-  hr: 6.5, eyes: 1, look: 0
+  hr: 6.5, eyes: 1, look: 0, towel: 0, bottle: 0
 };
 // Standing beside the chair (chair on the left), left hand resting on the chair back.
 const BASE_STAND = {
@@ -226,11 +228,12 @@ const BASE_STAND = {
   kL: [121, 180], kR: [139, 180],
   aL: [121, 222], aR: [139, 222],
   tL: [114, 228], tR: [146, 228],
-  hr: 6.5, eyes: 1, stand: 1, look: 0
+  hr: 6.5, eyes: 1, stand: 1, look: 0, towel: 0, bottle: 0
 };
 BASE.stand = 0;
 const P = (o, base) => Object.assign({}, base || BASE, o || {});
-const baseOf = e => e && e.stand ? BASE_STAND : BASE;
+const BASE_FREE = Object.assign({}, BASE_STAND, { hL: [111, 136], eL: [104, 108], nochair: 1 });   // standing away from the chair (wall push-up)
+const baseOf = e => e && e.wall ? BASE_FREE : e && e.stand ? BASE_STAND : BASE;
 // Moves the listed body points sideways/up (used for weight shifts and rising onto toes).
 function shift(base, dx, dy, keys) {
   const o = {};
@@ -427,7 +430,9 @@ function poseSVG(p) {
       ${faceSVG(hx, hy, p.eyes > 0.5, p.look || 0)}
       ${hairFront(hx, hy)}
     </g>
+    ${p.towel > 0.5 ? `<path d="M${pt(p.hL)} L${pt(p.hR)}" stroke="${INK}" stroke-width="7.4" stroke-linecap="round"/><path d="M${pt(p.hL)} L${pt(p.hR)}" stroke="#f4efe6" stroke-width="5" stroke-linecap="round"/>` : ''}
     ${arm(p.sL, p.eL, p.hL)}${arm(p.sR, p.eR, p.hR)}
+    ${p.bottle > 0.5 ? `<rect x="${f1(p.hR[0] - 4.5)}" y="${f1(p.hR[1] - 2)}" width="9" height="22" rx="3" fill="#bfe0f5" stroke="${INK}" stroke-width="1.2"/><rect x="${f1(p.hR[0] - 2.5)}" y="${f1(p.hR[1] - 5)}" width="5" height="4" rx="1" fill="#2f6fdb" stroke="${INK}" stroke-width="1"/>` : ''}
     ${hand(p.hL, p.eL, p.hr)}${hand(p.hR, p.eR, p.hr)}
   </g>`;
 }
@@ -438,7 +443,7 @@ function figureSVG(pose, cls, label, base, extra) {
   const shadow = `<ellipse cx="${f1(base.stand ? fx : 100)}" cy="231" rx="${base.stand ? 34 : 62}" ry="5.5" fill="#000" opacity=".08"/>`;
   return `<svg class="${cls || 'figure'}" viewBox="0 0 200 240" role="img" aria-label="${label || 'Joonis'}"><defs><linearGradient id="tjTop-${charId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.topLight}"/><stop offset="1" stop-color="${C.topDark}"/></linearGradient>
     <filter id="tjInk" x="-20%" y="-5%" width="140%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    ${shadow}${base.stand ? CHAIR_SIDE : CHAIR}<g class="fig">${poseSVG(q)}</g>${extra || ''}</svg>`;
+    ${shadow}${base.nochair ? `<line x1="10" y1="232" x2="190" y2="232" stroke="${C.floor}" stroke-width="3" stroke-linecap="round"/>` : base.stand ? CHAIR_SIDE : CHAIR}<g class="fig">${poseSVG(q)}</g>${extra || ''}</svg>`;
 }
 // Red curved arrow showing the main movement of an exercise (like a printed exercise sheet).
 // The frame where one body part has moved furthest from the resting position.
@@ -456,7 +461,7 @@ function peakMove(e) {
 }
 function motionArrow(e) {
   const base = baseOf(e), best = peakMove(e);
-  if (!best || best.d < 14) return '';
+  if (e.noArrow || !best || best.d < 14) return '';
   const [a, b] = [best.a, best.b], L = best.d, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
   let nrm = [-u[1], u[0]];
   const cx = base.stand ? 130 : 100, mid = lerp2(a, b, .5);
@@ -538,6 +543,19 @@ const warrior = { hipL: [121, 142], hipR: [141, 142], kL: [114, 184], kR: [162, 
   head: [132, 48], neck: [131, 70], sL: [112, 78], sR: [150, 78], eL: [96, 96], hL: [80, 110], eR: [172, 78], hR: [194, 78], look: 1 };
 const treeR = { kR: [156, 178], aR: [128, 210], tR: [136, 216], eR: [154, 100], hR: [136, 90] };
 const treeLean = shift(SB, -3, 0, ['head', 'neck', 'sL', 'sR', 'hipL', 'hipR']);
+// Home workout (from the senior-exercise articles)
+const tummyIn = Object.assign({}, belly, { head: [100, 50], neck: [100, 72], sL: [80, 80], sR: [120, 80] });
+const pelvisFwd = { head: [100, 49], neck: [100, 71], sL: [80, 79], sR: [120, 79] };
+const pelvisBack = { head: [100, 57], neck: [100, 78], sL: [81, 86], sR: [119, 86] };
+const bladesBack = { sL: [77, 84], sR: [123, 84], eL: [69, 112], eR: [131, 112], hL: [84, 140], hR: [116, 140] };
+const acrossR = { eR: [106, 92], hR: [80, 86], eL: [72, 112], hL: [102, 94] };
+const reachFwd = { head: [100, 56], neck: [100, 76], sL: [83, 84], sR: [117, 84], eL: [90, 90], eR: [110, 90], hL: [98, 88], hR: [102, 88] };
+const towelHold = { towel: 1, eL: [80, 86], eR: [120, 86], hL: [86, 84], hR: [114, 84] };
+const towelPull = { towel: 1, sL: [78, 83], sR: [122, 83], eL: [62, 84], eR: [138, 84], hL: [52, 84], hR: [148, 84] };
+const wallUp = { hL: [118, 72], hR: [142, 72], eL: [106, 90], eR: [154, 90] };
+const wallDown = { hL: [118, 72], hR: [142, 72], eL: [98, 78], eR: [162, 78], head: [130, 46], neck: [130, 66], sL: [111, 73], sR: [149, 73] };
+const bottleHold = { bottle: 1, hR: [154, 132], eR: [154, 102] };
+const bottleTall = Object.assign({}, bottleHold, { head: [130, 38], neck: [130, 60], sL: [110, 68], sR: [150, 68] });
 
 function ankleFrames(side) {
   const m = side === 'R' ? (o => o) : mirror;
@@ -780,6 +798,79 @@ const EX = [
     ]
   },
   {
+    id: 'kohulihased', noArrow: true, title: 'Kõhulihaste pingutamine', sub: 'Tugevdab kõhtu ja aitab hoida selga sirgena.',
+    steps: ['Istu sirgelt, käed kõhul.', 'Hinga sisse.', 'Pinguta kõhulihaseid, nagu tõmbaksid naba selgroo poole.', 'Hoia kolm rahulikku hingetõmmet ja lõdvesta.'],
+    reps: '10 korda',
+    care: 'Ära hoia hinge kinni. Hinga kogu aeg rahulikult edasi.',
+    frames: [
+      { d: 2.5, p: belly, say: 'Hinga sisse' },
+      { d: 2, p: tummyIn, say: 'Pinguta kõhtu' },
+      { d: 4, p: tummyIn, say: 'Hoia ja hinga' },
+      { d: 2.5, p: belly, say: 'Lõdvesta' }
+    ]
+  },
+  {
+    id: 'vaagen', noArrow: true, title: 'Vaagna kallutamine', sub: 'Liigutab alaselga ja teeb selle painduvamaks.',
+    steps: ['Istu tooli serva poole, käed reitel.', 'Kalluta vaagnat ette – alaselg teeb väikese nõgususe.', 'Hoia hetk.', 'Kalluta vaagnat taha – selg muutub veidi ümaraks.', 'Liigutus on väike ja rahulik.'],
+    reps: '8–10 korda',
+    care: 'Liiguta ainult nii palju, kui on mugav. Kui selg valutab, tee väiksemalt.',
+    frames: [
+      { d: 2.5, p: pelvisFwd, say: 'Vaagen ette' },
+      { d: 1.5, p: pelvisFwd, say: 'Hoia' },
+      { d: 2.5, p: pelvisBack, say: 'Vaagen taha' },
+      { d: 1.5, p: pelvisBack, say: 'Hoia' }
+    ]
+  },
+  {
+    id: 'abaluud', title: 'Abaluude kokkusurumine', sub: 'Parandab rühti ja avab rinda.',
+    steps: ['Istu sirgelt, käed süles.', 'Suru abaluud selja taga teineteise poole.', 'Õlad jäävad alla, mitte kõrvade juurde.', 'Hoia 3 sekundit ja lõdvesta.'],
+    reps: '8–12 korda',
+    care: 'Ära tõsta õlgu üles. Liigutus tuleb selja keskelt.',
+    frames: [
+      { d: 2, p: bladesBack, say: 'Abaluud kokku' },
+      { d: 3, p: bladesBack, say: 'Hoia… 1, 2, 3' },
+      { d: 2.5, p: {}, say: 'Lõdvesta' }
+    ]
+  },
+  {
+    id: 'kasi-rinnal', title: 'Käsi üle rinna', sub: 'Venitab õlga ja ülaselga.',
+    steps: ['Istu sirgelt.', 'Tõsta parem käsi rinna kõrgusele ja vii see üle rinna vasaku õla poole.', 'Pane vasak käsi parema küünarnuki peale ja tõmba õrnalt.', 'Hoia 20 sekundit ja vaheta kätt.'],
+    reps: '1 kord kummagi käega, hoia 20 sekundit',
+    care: 'Tõmba õrnalt. Venitus ei tohi valutada.',
+    frames: [
+      { d: 3, p: acrossR, say: 'Parem käsi üle rinna' },
+      { d: 6, p: acrossR, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Käed alla' },
+      { d: 3, p: mirror(acrossR), say: 'Vasak käsi üle rinna' },
+      { d: 6, p: mirror(acrossR), say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Käed alla' }
+    ]
+  },
+  {
+    id: 'ylaselg', title: 'Ülaselja sirutus', sub: 'Vabastab pinget õlgades ja ülaseljas.',
+    steps: ['Istu sirgelt, jalad põrandal.', 'Tõsta käed enda ette õla kõrgusele, käeseljad koos.', 'Siruta sõrmeotsad ette, kuni tunned venitust selja ülaosas.', 'Õlad jäävad lõdvaks.', 'Hoia mõni hingetõmme ja lase käed alla.'],
+    reps: '3 korda, hoia 3 hingetõmmet',
+    care: 'Ära küüruta õlgu kõrvade juurde.',
+    frames: [
+      { d: 3, p: Object.assign({}, reachFwd, { head: [100, 52], neck: [100, 74], sL: [80, 82], sR: [120, 82] }), say: 'Käed ette' },
+      { d: 2.5, p: reachFwd, say: 'Siruta ette' },
+      { d: 5, p: reachFwd, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Käed alla' }
+    ]
+  },
+  {
+    id: 'ratik', title: 'Rätiku venitamine', sub: 'Tugevdab ülaselga ja õlgu. Vaja on väikest rätikut.',
+    steps: ['Istu sirgelt, jalad põrandal.', 'Võta rätikust kahe käega kinni ja tõsta see enda ette õla kõrgusele.', 'Tõmba rätiku otsi aeglaselt teineteisest eemale, abaluud lähevad kokku.', 'Lõdvesta aeglaselt.'],
+    reps: '10 korda',
+    care: 'Käed jäävad õla kõrgusele. Ära tõsta õlgu üles.',
+    frames: [
+      { d: 2, p: towelHold, say: 'Rätik ette' },
+      { d: 2.5, p: towelPull, say: 'Tõmba laiali' },
+      { d: 1.5, p: towelPull, say: 'Hoia' },
+      { d: 2.5, p: towelHold, say: 'Lõdvesta' }
+    ]
+  },
+  {
     id: 'lodvestus', title: 'Lõdvestus', sub: 'Rahulik lõpp.',
     steps: ['Istu mugavalt, käed süles.', 'Sulge silmad, kui soovid.', 'Hinga rahulikult ja aeglaselt.', 'Tunne, kuidas keha lõdvestub.'],
     reps: 'umbes 1 minut',
@@ -916,6 +1007,29 @@ const EX = [
       { d: 6, p: Object.assign({}, treeLean, treeR), say: 'Hoia… ole rahulik' },
       { d: 3, p: {}, say: 'Jalg alla' }
     ]
+  },
+  {
+    id: 'pudel', stand: true, title: 'Pudeliga seismine', sub: 'Tugevdab keha keskosa, selga ja käe haaret.',
+    steps: ['Seisa tooli kõrval, vasak käsi tooli seljatoel.', 'Võta paremasse kätte täis veepudel.', 'Seisa pikalt sirgelt: õlad taha, kõht kergelt pingul.', 'Hoia 20 sekundit ilma kõrvale kaldumata.', 'Pööra ümber ja korda teise käega.'],
+    reps: '2 korda kummagi käega, hoia 20 sekundit',
+    care: 'Kasuta kerget pudelit. Ära kõnni pudeliga – hoia teise käega toolist kinni.',
+    frames: [
+      { d: 3, p: bottleHold, say: 'Pudel paremasse kätte' },
+      { d: 3, p: bottleTall, say: 'Seisa sirgelt, õlad taha' },
+      { d: 8, p: bottleTall, say: 'Hoia ja hinga' },
+      { d: 2.5, p: {}, say: 'Pane pudel käest' }
+    ]
+  },
+  {
+    id: 'seinasurumine', stand: true, wall: true, title: 'Seinast surumine', sub: 'Tugevdab käsi, õlgu ja rinda.',
+    steps: ['Seisa näoga seina poole, umbes käe pikkuse kaugusel.', 'Pane peopesad seinale õla kõrgusel.', 'Kõverda küünarnukke ja vii rind aeglaselt seina poole. Keha jääb sirgeks.', 'Lükka end aeglaselt tagasi.'],
+    reps: '10 korda',
+    care: 'Seisa kindlalt, jalad puusade laiuselt. Kui tunned end ebakindlalt, astu seinale lähemale.',
+    frames: [
+      { d: 2, p: wallUp, say: 'Käed seinale' },
+      { d: 2.5, p: wallDown, say: 'Rind seina poole' },
+      { d: 2.5, p: wallUp, say: 'Lükka tagasi' }
+    ]
   }
 ];
 const SEATED = EX.filter(e => !e.stand), STANDING = EX.filter(e => e.stand);
@@ -923,8 +1037,9 @@ const byId = Object.fromEntries(EX.map(e => [e.id, e]));
 
 const PLANS = {
   luhike: { name: 'Lühike kava', about: 'istudes · umbes 7 minutit', secs: 45, ids: ['hingamine', 'kael', 'olad', 'kaed', 'kulg', 'marss', 'pahkluu', 'lodvestus'] },
-  pikk: { name: 'Täispikk kava', about: 'istudes · umbes 20 minutit', secs: 55, ids: SEATED.map(e => e.id) },
+  pikk: { name: 'Täispikk kava', about: 'istudes · umbes 20 minutit', secs: 50, ids: SEATED.map(e => e.id).filter(id => !['kohulihased', 'vaagen', 'kasi-rinnal', 'ylaselg', 'ratik'].includes(id)) },
   tasakaal: { name: 'Tasakaal seistes', about: 'seistes, toolist kinni hoides · umbes 10 minutit', secs: 45, ids: ['hingamine', 'olad', 'kael', 'tousmine', 'kaal', 'varbad', 'kulgjalg', 'polv-seistes', 'yhel-jalal', 'puu', 'lodvestus'] },
+  kodu: { name: 'Kodutreening', about: 'istudes ja seistes · umbes 14 minutit', secs: 40, ids: ['hingamine', 'pea-poore', 'abaluud', 'kasi-rinnal', 'ylaselg', 'ratik', 'kohulihased', 'vaagen', 'kannad', 'marss', 'pahkluu', 'tousmine', 'kaal', 'yhel-jalal', 'pudel', 'seinasurumine', 'lodvestus'] },
   jooga: { name: 'Jooga', about: 'istudes ja seistes · umbes 13 minutit', secs: 50, ids: ['hingamine', 'pea-poore', 'olad', 'kotkakaed', 'oladvenitus', 'keeramine', 'puusad', 'ettepainutus', 'maesoon', 'kolmnurk', 'sodalane', 'keeramine-seistes', 'lodvestus'] }
 };
 // "Random" plan: a fresh mix each time, but always a safe shape —
@@ -1242,7 +1357,7 @@ function homeView() {
   $app.className = 'wrap';
   $app.innerHTML = `
     <div class="hero">
-      ${figureSVG({ eL: [70, 58], eR: [130, 58], hL: [82, 26], hR: [118, 26] }, '', 'Naine istub toolil, käed üleval')}
+      ${charId === 'toomas' ? '<img class="portrait" src="toomas.svg" alt="Treener Toomas lehvitab">' : figureSVG({ eL: [70, 58], eR: [130, 58], hL: [82, 26], hR: [118, 26] }, '', 'Treener istub toolil, käed üleval')}
       <h1>Toolijooga</h1>
       ${SEASON ? `<p class="season">${seasonGreeting()}</p>` : ''}
       <p class="cheer">Hakkame, ${NAME}!</p>
